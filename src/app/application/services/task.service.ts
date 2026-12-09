@@ -34,4 +34,9 @@ export class TaskService {
     this.repository.save(updated);
     this.state.update((tasks) => tasks.map((current) => (current.id === task.id ? updated : current)));
   }
+
+  delete(id: string): void {
+    this.repository.delete(id);
+    this.state.update((tasks) => tasks.filter((task) => task.id !== id));
+  }
 }

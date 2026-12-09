@@ -11,11 +11,21 @@ describe('TaskService', () => {
   let service: TaskService;
   let mockRepository: jasmine.SpyObj<TaskRepository>;
 
-  const olderTask: Task = { id: '1', title: 'Older', status: TaskStatus.Pending, createdAt: '2026-01-01T00:00:00.000Z' };
-  const newerTask: Task = { id: '2', title: 'Newer', status: TaskStatus.Completed, createdAt: '2026-02-01T00:00:00.000Z' };
+  const olderTask: Task = {
+    id: '1',
+    title: 'Older',
+    status: TaskStatus.Pending,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+  const newerTask: Task = {
+    id: '2',
+    title: 'Newer',
+    status: TaskStatus.Completed,
+    createdAt: '2026-02-01T00:00:00.000Z',
+  };
 
   beforeEach(() => {
-    mockRepository = jasmine.createSpyObj<TaskRepository>('TaskRepository', ['findAll', 'save']);
+    mockRepository = jasmine.createSpyObj<TaskRepository>('TaskRepository', ['findAll', 'save', 'delete']);
 
     TestBed.configureTestingModule({
       providers: [{ provide: TASK_REPOSITORY, useValue: mockRepository }],
@@ -129,5 +139,23 @@ describe('TaskService', () => {
     service.toggleCompletion(task);
 
     expect(service.tasks()[0]).toEqual({ ...task, status: TaskStatus.Completed });
+  });
+
+  it('should delete the task from the repository', () => {
+    mockRepository.findAll.and.returnValue([olderTask, newerTask]);
+    service.load();
+
+    service.delete('1');
+
+    expect(mockRepository.delete).toHaveBeenCalledOnceWith('1');
+  });
+
+  it('should remove only the deleted task from the list', () => {
+    mockRepository.findAll.and.returnValue([olderTask, newerTask]);
+    service.load();
+
+    service.delete('1');
+
+    expect(service.tasks()).toEqual([newerTask]);
   });
 });

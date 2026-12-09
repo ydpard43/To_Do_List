@@ -36,6 +36,16 @@
       <ion-chip *ngIf="flags.taskCategoriesEnabled() && task.categoryId" slot="end" class="task-list__category">
         {{ task.categoryId }}
       </ion-chip>
+      <ion-button
+        *ngIf="flags.deleteTaskEnabled()"
+        slot="end"
+        fill="clear"
+        color="danger"
+        aria-label="Eliminar tarea"
+        (click)="confirmDelete(task)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
     </ion-item>
   </ion-list>
 

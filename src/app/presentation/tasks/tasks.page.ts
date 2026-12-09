@@ -1,6 +1,8 @@
 import { DatePipe, NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
+  AlertController,
+  IonButton,
   IonCheckbox,
   IonChip,
   IonContent,
@@ -18,7 +20,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmarkDoneOutline } from 'ionicons/icons';
+import { add, checkmarkDoneOutline, trashOutline } from 'ionicons/icons';
 
 import { TaskService } from '@app/application/services/task.service';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
@@ -41,6 +43,7 @@ const TASK_FILTERS = [
     NgFor,
     NgIf,
     NgTemplateOutlet,
+    IonButton,
     IonCheckbox,
     IonChip,
     IonContent,
@@ -60,6 +63,7 @@ const TASK_FILTERS = [
 export class TasksPage {
   private readonly taskService = inject(TaskService);
   private readonly modalController = inject(ModalController);
+  private readonly alertController = inject(AlertController);
 
   readonly flags = inject(FeatureFlagsService);
   readonly taskStatus = TaskStatus;
@@ -77,7 +81,7 @@ export class TasksPage {
   readonly emptyMessage = computed(() => TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage);
 
   constructor() {
-    addIcons({ add, checkmarkDoneOutline });
+    addIcons({ add, checkmarkDoneOutline, trashOutline });
     this.taskService.load();
   }
 
@@ -87,6 +91,18 @@ export class TasksPage {
 
   toggleCompletion(task: Task): void {
     this.taskService.toggleCompletion(task);
+  }
+
+  async confirmDelete(task: Task): Promise<void> {
+    const alert = await this.alertController.create({
+      header: '¿Eliminar tarea?',
+      message: `¿Seguro que deseas eliminar "${task.title}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'destructive', handler: () => this.taskService.delete(task.id) },
+      ],
+    });
+    await alert.present();
   }
 
   async openAddTask(): Promise<void> {

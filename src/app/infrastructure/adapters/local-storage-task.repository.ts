@@ -19,4 +19,9 @@ export class LocalStorageTaskRepository implements TaskRepository {
     const tasks = this.findAll().filter(({ id }) => id !== task.id);
     localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify([...tasks, task]));
   }
+
+  delete(id: string): void {
+    const tasks = this.findAll().filter((task) => task.id !== id);
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+  }
 }

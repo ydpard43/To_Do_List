@@ -69,4 +69,22 @@ describe('LocalStorageTaskRepository', () => {
 
     expect(repository.findAll()).toEqual([{ ...task, title: 'Buy bread' }]);
   });
+
+  it('should delete the task with the given id', () => {
+    const otherTask: Task = { ...task, id: '2', title: 'Walk the dog' };
+    repository.save(task);
+    repository.save(otherTask);
+
+    repository.delete('1');
+
+    expect(repository.findAll()).toEqual([otherTask]);
+  });
+
+  it('should keep all tasks when deleting an unknown id', () => {
+    repository.save(task);
+
+    repository.delete('missing');
+
+    expect(repository.findAll()).toEqual([task]);
+  });
 });
