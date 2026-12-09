@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="close()">Cerrar</ion-button>
+    </ion-buttons>
+    <ion-title>Nueva tarea</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="!canSave()" (click)="save()">Guardar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<div class="add-task__body">
+  <ion-list class="add-task">
+    <ion-item>
+      <ion-input
+        label="Nombre de la tarea"
+        labelPlacement="stacked"
+        placeholder="Escribe la tarea"
+        [maxlength]="100"
+        [(ngModel)]="title"
+        (keyup.enter)="save()"
+      ></ion-input>
+    </ion-item>
+    <ion-item id="add-task-due-date" [button]="true" [detail]="false">
+      <ion-label>Fecha (opcional)</ion-label>
+      <span slot="end" class="add-task__date" [class.add-task__date--empty]="!dueDate()">
+        {{ dueDate() ? (dueDate() | date: 'mediumDate') : 'Sin fecha' }}
+      </span>
+    </ion-item>
+  </ion-list>
+
+  <ion-modal trigger="add-task-due-date" [keepContentsMounted]="true" class="add-task__date-modal">
+    <ng-template>
+      <ion-datetime
+        presentation="date"
+        locale="es-ES"
+        [firstDayOfWeek]="1"
+        [(ngModel)]="dueDate"
+        [showDefaultButtons]="true"
+        [showClearButton]="true"
+        clearText="Limpiar"
+        cancelText="Cancelar"
+        doneText="Aceptar"
+      ></ion-datetime>
+    </ng-template>
+  </ion-modal>
+</div>

@@ -10,6 +10,7 @@ export class FeatureFlagsService {
   private readonly remoteConfig: RemoteConfig;
 
   readonly taskCategoriesEnabled = signal(false);
+  readonly addTaskEnabled = signal(false);
 
   constructor() {
     const app = initializeApp(environment.firebase);
@@ -19,6 +20,7 @@ export class FeatureFlagsService {
 
     this.remoteConfig.defaultConfig = {
       enable_task_categories: false,
+      enable_add_task: false,
     };
   }
 
@@ -29,5 +31,6 @@ export class FeatureFlagsService {
       console.warn('[RemoteConfig] usando valores por defecto', err);
     }
     this.taskCategoriesEnabled.set(getValue(this.remoteConfig, 'enable_task_categories').asBoolean());
+    this.addTaskEnabled.set(getValue(this.remoteConfig, 'enable_add_task').asBoolean());
   }
 }

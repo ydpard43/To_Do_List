@@ -45,4 +45,27 @@ describe('LocalStorageTaskRepository', () => {
 
     expect(localStorage.getItem).toHaveBeenCalledWith(TASKS_STORAGE_KEY);
   });
+
+  it('should save a new task', () => {
+    repository.save(task);
+
+    expect(repository.findAll()).toEqual([task]);
+  });
+
+  it('should keep the existing tasks when saving a new one', () => {
+    const otherTask: Task = { ...task, id: '2', title: 'Walk the dog' };
+    repository.save(task);
+
+    repository.save(otherTask);
+
+    expect(repository.findAll()).toEqual([task, otherTask]);
+  });
+
+  it('should replace a task with the same id', () => {
+    repository.save(task);
+
+    repository.save({ ...task, title: 'Buy bread' });
+
+    expect(repository.findAll()).toEqual([{ ...task, title: 'Buy bread' }]);
+  });
 });

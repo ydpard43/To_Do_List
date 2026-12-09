@@ -14,4 +14,9 @@ export class LocalStorageTaskRepository implements TaskRepository {
       return [];
     }
   }
+
+  save(task: Task): void {
+    const tasks = this.findAll().filter(({ id }) => id !== task.id);
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify([...tasks, task]));
+  }
 }
