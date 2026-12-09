@@ -9,6 +9,7 @@ import { CategoryService } from '@app/application/services/category.service';
 import type { Category } from '@app/domain/models/category.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
+import { EditCategoryComponent } from '@app/presentation/categories/components/edit-category/edit-category.component';
 
 describe('CategoriesPage', () => {
   let component: CategoriesPage;
@@ -20,6 +21,7 @@ describe('CategoriesPage', () => {
 
   const categories = signal<Category[]>([]);
   const addCategoryEnabled = signal(false);
+  const editCategoryEnabled = signal(false);
 
   const newerCategory: Category = { id: '2', title: 'Trabajo', createdAt: '2026-01-02T00:00:00.000Z' };
   const olderCategory: Category = { id: '1', title: 'Casa', createdAt: '2026-01-01T00:00:00.000Z' };
@@ -37,6 +39,7 @@ describe('CategoriesPage', () => {
   beforeEach(async () => {
     categories.set([newerCategory, olderCategory]);
     addCategoryEnabled.set(false);
+    editCategoryEnabled.set(false);
     mockCategoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['load'], { categories });
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
@@ -47,7 +50,7 @@ describe('CategoriesPage', () => {
       imports: [CategoriesPage],
       providers: [
         { provide: CategoryService, useValue: mockCategoryService },
-        { provide: FeatureFlagsService, useValue: { addCategoryEnabled } },
+        { provide: FeatureFlagsService, useValue: { addCategoryEnabled, editCategoryEnabled } },
         { provide: ModalController, useValue: mockModalController },
       ],
     }).compileComponents();
@@ -118,6 +121,43 @@ describe('CategoriesPage', () => {
     expect(mockModalController.create).toHaveBeenCalledWith({
       component: AddCategoryComponent,
       cssClass: 'add-category-modal',
+    });
+    expect(mockModal.present).toHaveBeenCalled();
+  });
+
+  it('should hide the edit buttons when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelector('ion-icon[name="create-outline"]')).toBeNull();
+  });
+
+  it('should show an edit button for each category when the feature flag is enabled', () => {
+    editCategoryEnabled.set(true);
+
+    render();
+
+    expect(element.querySelectorAll('ion-icon[name="create-outline"]').length).toBe(2);
+  });
+
+  it('should call openEditCategory when the edit button is clicked', () => {
+    editCategoryEnabled.set(true);
+    render();
+    spyOn(component, 'openEditCategory').and.resolveTo();
+
+    (element.querySelector('ion-item ion-button') as HTMLElement).click();
+
+    expect(component.openEditCategory).toHaveBeenCalledOnceWith(newerCategory);
+  });
+
+  it('should create and present the edit category modal with the category', async () => {
+    render();
+
+    await component.openEditCategory(olderCategory);
+
+    expect(mockModalController.create).toHaveBeenCalledWith({
+      component: EditCategoryComponent,
+      componentProps: { category: olderCategory },
+      cssClass: 'edit-category-modal',
     });
     expect(mockModal.present).toHaveBeenCalled();
   });

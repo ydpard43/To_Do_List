@@ -82,4 +82,22 @@ describe('CategoryService', () => {
     const [second, first] = service.categories();
     expect(first.id).not.toBe(second.id);
   });
+
+  it('should save the updated category in the repository', () => {
+    mockRepository.findAll.and.returnValue([olderCategory]);
+    service.load();
+
+    service.update({ ...olderCategory, title: 'Hogar' });
+
+    expect(mockRepository.save).toHaveBeenCalledOnceWith({ ...olderCategory, title: 'Hogar' });
+  });
+
+  it('should replace only the updated category in the list', () => {
+    mockRepository.findAll.and.returnValue([olderCategory, newerCategory]);
+    service.load();
+
+    service.update({ ...olderCategory, title: 'Hogar' });
+
+    expect(service.categories()).toEqual([newerCategory, { ...olderCategory, title: 'Hogar' }]);
+  });
 });

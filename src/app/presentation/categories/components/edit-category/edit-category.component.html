@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="close()">Cerrar</ion-button>
+    </ion-buttons>
+    <ion-title class="edit-category__title">Editar categoría</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="!canSave()" (click)="save()">Guardar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<div class="edit-category">
+  <ion-list>
+    <ion-item>
+      <ion-input
+        label="Nombre de la categoría"
+        labelPlacement="stacked"
+        placeholder="Escribe la categoría"
+        [maxlength]="50"
+        [(ngModel)]="title"
+        (keyup.enter)="save()"
+      ></ion-input>
+    </ion-item>
+  </ion-list>
+</div>
