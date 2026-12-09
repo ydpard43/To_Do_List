@@ -8,7 +8,9 @@
   <ion-list *ngIf="categories().length > 0; else emptyState">
     <ion-item *ngFor="let category of categories()">
       <ion-icon slot="start" name="folder-outline" aria-hidden="true"></ion-icon>
-      <ion-label>{{ category.title }}</ion-label>
+      <ion-label>
+        <h2>{{ category.title }}</h2>
+      </ion-label>
     </ion-item>
   </ion-list>
 
@@ -18,4 +20,10 @@
       <p class="empty-state__message">Aún no tienes categorías.</p>
     </div>
   </ng-template>
+
+  <ion-fab *ngIf="flags.addCategoryEnabled()" slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Agregar categoría" (click)="openAddCategory()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

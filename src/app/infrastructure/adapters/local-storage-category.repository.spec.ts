@@ -45,4 +45,27 @@ describe('LocalStorageCategoryRepository', () => {
 
     expect(localStorage.getItem).toHaveBeenCalledWith(CATEGORIES_STORAGE_KEY);
   });
+
+  it('should save a new category', () => {
+    repository.save(category);
+
+    expect(repository.findAll()).toEqual([category]);
+  });
+
+  it('should keep the existing categories when saving a new one', () => {
+    const otherCategory: Category = { ...category, id: '2', title: 'Trabajo' };
+    repository.save(category);
+
+    repository.save(otherCategory);
+
+    expect(repository.findAll()).toEqual([category, otherCategory]);
+  });
+
+  it('should replace a category with the same id', () => {
+    repository.save(category);
+
+    repository.save({ ...category, title: 'Hogar' });
+
+    expect(repository.findAll()).toEqual([{ ...category, title: 'Hogar' }]);
+  });
 });
