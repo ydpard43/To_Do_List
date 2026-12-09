@@ -7,6 +7,7 @@ import { AlertController, ModalController } from '@ionic/angular';
 import { CategoriesPage } from './categories.page';
 
 import { CategoryService } from '@app/application/services/category.service';
+import { TaskService } from '@app/application/services/task.service';
 import type { Category } from '@app/domain/models/category.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
@@ -17,6 +18,7 @@ describe('CategoriesPage', () => {
   let fixture: ComponentFixture<CategoriesPage>;
   let element: HTMLElement;
   let mockCategoryService: jasmine.SpyObj<CategoryService>;
+  let mockTaskService: jasmine.SpyObj<TaskService>;
   let mockModalController: jasmine.SpyObj<ModalController>;
   let mockModal: jasmine.SpyObj<HTMLIonModalElement>;
   let mockAlertController: jasmine.SpyObj<AlertController>;
@@ -51,6 +53,7 @@ describe('CategoriesPage', () => {
     editCategoryEnabled.set(false);
     deleteCategoryEnabled.set(false);
     mockCategoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['load', 'delete'], { categories });
+    mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['clearCategory']);
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
@@ -64,6 +67,7 @@ describe('CategoriesPage', () => {
       imports: [CategoriesPage],
       providers: [
         { provide: CategoryService, useValue: mockCategoryService },
+        { provide: TaskService, useValue: mockTaskService },
         { provide: FeatureFlagsService, useValue: { addCategoryEnabled, editCategoryEnabled, deleteCategoryEnabled } },
         { provide: ModalController, useValue: mockModalController },
         { provide: AlertController, useValue: mockAlertController },
@@ -220,6 +224,7 @@ describe('CategoriesPage', () => {
     await alertButton('Eliminar')?.handler?.(undefined);
 
     expect(mockCategoryService.delete).toHaveBeenCalledOnceWith('1');
+    expect(mockTaskService.clearCategory).toHaveBeenCalledOnceWith('1');
   });
 
   it('should not delete the category when the deletion is cancelled', async () => {
@@ -230,5 +235,6 @@ describe('CategoriesPage', () => {
 
     expect(alertButton('Cancelar')?.role).toBe('cancel');
     expect(mockCategoryService.delete).not.toHaveBeenCalled();
+    expect(mockTaskService.clearCategory).not.toHaveBeenCalled();
   });
 });

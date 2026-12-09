@@ -22,6 +22,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, checkmarkDoneOutline, createOutline, trashOutline } from 'ionicons/icons';
 
+import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
@@ -63,6 +64,7 @@ const TASK_FILTERS = [
 })
 export class TasksPage {
   private readonly taskService = inject(TaskService);
+  private readonly categoryService = inject(CategoryService);
   private readonly modalController = inject(ModalController);
   private readonly alertController = inject(AlertController);
 
@@ -79,11 +81,16 @@ export class TasksPage {
     return tasks.filter((task) => task.status === this.filter());
   });
 
+  readonly categoryNames = computed<Record<string, string>>(() =>
+    Object.fromEntries(this.categoryService.categories().map(({ id, title }) => [id, title])),
+  );
+
   readonly emptyMessage = computed(() => TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage);
 
   constructor() {
     addIcons({ add, checkmarkDoneOutline, createOutline, trashOutline });
     this.taskService.load();
+    this.categoryService.load();
   }
 
   setFilter(value?: string | number): void {

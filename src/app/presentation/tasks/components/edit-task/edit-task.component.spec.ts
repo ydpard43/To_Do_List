@@ -1,12 +1,16 @@
+import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 
 import { EditTaskComponent } from './edit-task.component';
 
+import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
+import type { Category } from '@app/domain/models/category.model';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
+import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 
 describe('EditTaskComponent', () => {
   let component: EditTaskComponent;
@@ -20,8 +24,14 @@ describe('EditTaskComponent', () => {
     status: TaskStatus.Completed,
     createdAt: '2026-12-01T10:00:00.000Z',
     dueDate: '2026-12-15',
-    categoryId: 'Casa',
+    categoryId: 'c1',
   };
+
+  const categories = signal<Category[]>([]);
+  const taskCategoriesEnabled = signal(false);
+
+  const home: Category = { id: 'c1', title: 'Casa', createdAt: '2026-12-01T10:00:00.000Z' };
+  const work: Category = { id: 'c2', title: 'Trabajo', createdAt: '2026-12-02T10:00:00.000Z' };
 
   const render = (taskToEdit: Task): void => {
     fixture = TestBed.createComponent(EditTaskComponent);
@@ -31,6 +41,8 @@ describe('EditTaskComponent', () => {
   };
 
   beforeEach(async () => {
+    categories.set([work, home]);
+    taskCategoriesEnabled.set(false);
     mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['update']);
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['dismiss']);
     mockModalController.dismiss.and.resolveTo(true);
@@ -40,6 +52,8 @@ describe('EditTaskComponent', () => {
       providers: [
         { provide: TaskService, useValue: mockTaskService },
         { provide: ModalController, useValue: mockModalController },
+        { provide: CategoryService, useValue: { categories } },
+        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled } },
       ],
     }).compileComponents();
   });
@@ -49,6 +63,7 @@ describe('EditTaskComponent', () => {
 
     expect(component.title()).toBe('Buy milk');
     expect(component.dueDate()).toBe('2026-12-15');
+    expect(component.categoryId()).toBe('c1');
   });
 
   it('should start without date when the task has none', () => {
@@ -110,5 +125,43 @@ describe('EditTaskComponent', () => {
 
     expect(mockModalController.dismiss).toHaveBeenCalled();
     expect(mockTaskService.update).not.toHaveBeenCalled();
+  });
+
+  it('should start without category when the task has none', () => {
+    render({ ...task, categoryId: undefined });
+
+    expect(component.categoryId()).toBe('');
+  });
+
+  it('should hide the category select when categories are disabled', () => {
+    render(task);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('ion-select')).toBeNull();
+  });
+
+  it('should show the category select when categories are enabled', () => {
+    taskCategoriesEnabled.set(true);
+
+    render(task);
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('ion-select-option').length).toBe(3);
+  });
+
+  it('should change the category of the task', async () => {
+    render(task);
+    component.categoryId.set('c2');
+
+    await component.save();
+
+    expect(mockTaskService.update).toHaveBeenCalledOnceWith({ ...task, categoryId: 'c2' });
+  });
+
+  it('should remove the category when no category is selected', async () => {
+    render(task);
+    component.categoryId.set('');
+
+    await component.save();
+
+    expect(mockTaskService.update).toHaveBeenCalledOnceWith({ ...task, categoryId: undefined });
   });
 });
