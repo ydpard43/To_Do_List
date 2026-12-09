@@ -9,6 +9,11 @@ module.exports = defineConfig([
   },
   ionic,
   {
+    settings: {
+      'import-x/internal-regex': '^@(app|env)/',
+    },
+  },
+  {
     files: ['**/*.ts'],
     extends: [angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
@@ -40,6 +45,8 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {},
+    rules: {
+      '@angular-eslint/template/prefer-control-flow': 'off',
+    },
   },
 ]);
