@@ -14,7 +14,7 @@ describe('CategoryService', () => {
   const newerCategory: Category = { id: '2', title: 'Trabajo', createdAt: '2026-02-01T00:00:00.000Z' };
 
   beforeEach(() => {
-    mockRepository = jasmine.createSpyObj<CategoryRepository>('CategoryRepository', ['findAll']);
+    mockRepository = jasmine.createSpyObj<CategoryRepository>('CategoryRepository', ['findAll', 'save']);
 
     TestBed.configureTestingModule({
       providers: [{ provide: CATEGORY_REPOSITORY, useValue: mockRepository }],
@@ -49,5 +49,37 @@ describe('CategoryService', () => {
     service.load();
 
     expect(service.categories()).toEqual([]);
+  });
+
+  it('should save a new category in the repository', () => {
+    service.add('Casa');
+
+    const [category] = mockRepository.save.calls.mostRecent().args;
+    expect(category.title).toBe('Casa');
+    expect(category.id).toBeTruthy();
+    expect(category.createdAt).toBeTruthy();
+  });
+
+  it('should add the new category at the top of the list', () => {
+    mockRepository.findAll.and.returnValue([olderCategory]);
+    service.load();
+
+    service.add('Personal');
+
+    expect(service.categories().map(({ title }) => title)).toEqual(['Personal', 'Casa']);
+  });
+
+  it('should trim the title of the new category', () => {
+    service.add('  Casa  ');
+
+    expect(service.categories()[0].title).toBe('Casa');
+  });
+
+  it('should generate a different id for each category', () => {
+    service.add('First');
+    service.add('Second');
+
+    const [second, first] = service.categories();
+    expect(first.id).not.toBe(second.id);
   });
 });

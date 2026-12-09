@@ -14,4 +14,14 @@ export class CategoryService {
     const categories = this.repository.findAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     this.state.set(categories);
   }
+
+  add(title: string): void {
+    const category: Category = {
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    this.repository.save(category);
+    this.state.update((categories) => [category, ...categories]);
+  }
 }
