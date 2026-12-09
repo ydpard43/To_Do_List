@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular';
+import type { AlertButton } from '@ionic/angular';
+import { AlertController, ModalController } from '@ionic/angular';
 
 import { CategoriesPage } from './categories.page';
 
@@ -18,16 +19,24 @@ describe('CategoriesPage', () => {
   let mockCategoryService: jasmine.SpyObj<CategoryService>;
   let mockModalController: jasmine.SpyObj<ModalController>;
   let mockModal: jasmine.SpyObj<HTMLIonModalElement>;
+  let mockAlertController: jasmine.SpyObj<AlertController>;
+  let mockAlert: jasmine.SpyObj<HTMLIonAlertElement>;
 
   const categories = signal<Category[]>([]);
   const addCategoryEnabled = signal(false);
   const editCategoryEnabled = signal(false);
+  const deleteCategoryEnabled = signal(false);
 
   const newerCategory: Category = { id: '2', title: 'Trabajo', createdAt: '2026-01-02T00:00:00.000Z' };
   const olderCategory: Category = { id: '1', title: 'Casa', createdAt: '2026-01-01T00:00:00.000Z' };
 
   const titles = (): (string | undefined)[] =>
     Array.from(element.querySelectorAll('ion-item h2')).map((title) => title.textContent?.trim());
+
+  const alertButton = (text: string): AlertButton | undefined => {
+    const buttons = mockAlertController.create.calls.mostRecent().args[0]?.buttons as AlertButton[];
+    return buttons.find((button) => button.text === text);
+  };
 
   const render = (): void => {
     fixture = TestBed.createComponent(CategoriesPage);
@@ -40,18 +49,24 @@ describe('CategoriesPage', () => {
     categories.set([newerCategory, olderCategory]);
     addCategoryEnabled.set(false);
     editCategoryEnabled.set(false);
-    mockCategoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['load'], { categories });
+    deleteCategoryEnabled.set(false);
+    mockCategoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['load', 'delete'], { categories });
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
     mockModalController.create.and.resolveTo(mockModal);
+    mockAlert = jasmine.createSpyObj<HTMLIonAlertElement>('HTMLIonAlertElement', ['present']);
+    mockAlert.present.and.resolveTo();
+    mockAlertController = jasmine.createSpyObj<AlertController>('AlertController', ['create']);
+    mockAlertController.create.and.resolveTo(mockAlert);
 
     await TestBed.configureTestingModule({
       imports: [CategoriesPage],
       providers: [
         { provide: CategoryService, useValue: mockCategoryService },
-        { provide: FeatureFlagsService, useValue: { addCategoryEnabled, editCategoryEnabled } },
+        { provide: FeatureFlagsService, useValue: { addCategoryEnabled, editCategoryEnabled, deleteCategoryEnabled } },
         { provide: ModalController, useValue: mockModalController },
+        { provide: AlertController, useValue: mockAlertController },
       ],
     }).compileComponents();
   });
@@ -160,5 +175,60 @@ describe('CategoriesPage', () => {
       cssClass: 'edit-category-modal',
     });
     expect(mockModal.present).toHaveBeenCalled();
+  });
+
+  it('should hide the delete buttons when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelector('ion-icon[name="trash-outline"]')).toBeNull();
+  });
+
+  it('should show a delete button for each category when the feature flag is enabled', () => {
+    deleteCategoryEnabled.set(true);
+
+    render();
+
+    expect(element.querySelectorAll('ion-icon[name="trash-outline"]').length).toBe(2);
+  });
+
+  it('should ask for confirmation when the delete button is clicked', () => {
+    deleteCategoryEnabled.set(true);
+    render();
+    spyOn(component, 'confirmDelete').and.resolveTo();
+
+    (element.querySelector('ion-item ion-button[color="danger"]') as HTMLElement).click();
+
+    expect(component.confirmDelete).toHaveBeenCalledOnceWith(newerCategory);
+    expect(mockCategoryService.delete).not.toHaveBeenCalled();
+  });
+
+  it('should present a confirmation alert with the category title', async () => {
+    render();
+
+    await component.confirmDelete(olderCategory);
+
+    const options = mockAlertController.create.calls.mostRecent().args[0];
+    expect(options?.header).toBe('¿Eliminar categoría?');
+    expect(options?.message).toContain('Casa');
+    expect(mockAlert.present).toHaveBeenCalled();
+  });
+
+  it('should delete the category when the deletion is confirmed', async () => {
+    render();
+    await component.confirmDelete(olderCategory);
+
+    await alertButton('Eliminar')?.handler?.(undefined);
+
+    expect(mockCategoryService.delete).toHaveBeenCalledOnceWith('1');
+  });
+
+  it('should not delete the category when the deletion is cancelled', async () => {
+    render();
+    await component.confirmDelete(olderCategory);
+
+    await alertButton('Cancelar')?.handler?.(undefined);
+
+    expect(alertButton('Cancelar')?.role).toBe('cancel');
+    expect(mockCategoryService.delete).not.toHaveBeenCalled();
   });
 });

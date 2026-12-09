@@ -19,4 +19,9 @@ export class LocalStorageCategoryRepository implements CategoryRepository {
     const categories = this.findAll().filter(({ id }) => id !== category.id);
     localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify([...categories, category]));
   }
+
+  delete(id: string): void {
+    const categories = this.findAll().filter((category) => category.id !== id);
+    localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
+  }
 }

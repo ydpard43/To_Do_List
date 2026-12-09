@@ -14,7 +14,7 @@ describe('CategoryService', () => {
   const newerCategory: Category = { id: '2', title: 'Trabajo', createdAt: '2026-02-01T00:00:00.000Z' };
 
   beforeEach(() => {
-    mockRepository = jasmine.createSpyObj<CategoryRepository>('CategoryRepository', ['findAll', 'save']);
+    mockRepository = jasmine.createSpyObj<CategoryRepository>('CategoryRepository', ['findAll', 'save', 'delete']);
 
     TestBed.configureTestingModule({
       providers: [{ provide: CATEGORY_REPOSITORY, useValue: mockRepository }],
@@ -99,5 +99,20 @@ describe('CategoryService', () => {
     service.update({ ...olderCategory, title: 'Hogar' });
 
     expect(service.categories()).toEqual([newerCategory, { ...olderCategory, title: 'Hogar' }]);
+  });
+
+  it('should delete the category from the repository', () => {
+    service.delete('1');
+
+    expect(mockRepository.delete).toHaveBeenCalledOnceWith('1');
+  });
+
+  it('should remove only the deleted category from the list', () => {
+    mockRepository.findAll.and.returnValue([olderCategory, newerCategory]);
+    service.load();
+
+    service.delete('1');
+
+    expect(service.categories()).toEqual([newerCategory]);
   });
 });

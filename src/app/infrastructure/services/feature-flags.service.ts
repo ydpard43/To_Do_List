@@ -16,6 +16,7 @@ export class FeatureFlagsService {
   readonly editTaskEnabled = signal(false);
   readonly addCategoryEnabled = signal(false);
   readonly editCategoryEnabled = signal(false);
+  readonly deleteCategoryEnabled = signal(false);
 
   constructor() {
     const app = initializeApp(environment.firebase);
@@ -31,6 +32,7 @@ export class FeatureFlagsService {
       enable_edit_task: false,
       enable_add_category: false,
       enable_edit_category: false,
+      enable_delete_category: false,
     };
   }
 
@@ -47,5 +49,6 @@ export class FeatureFlagsService {
     this.editTaskEnabled.set(getValue(this.remoteConfig, 'enable_edit_task').asBoolean());
     this.addCategoryEnabled.set(getValue(this.remoteConfig, 'enable_add_category').asBoolean());
     this.editCategoryEnabled.set(getValue(this.remoteConfig, 'enable_edit_category').asBoolean());
+    this.deleteCategoryEnabled.set(getValue(this.remoteConfig, 'enable_delete_category').asBoolean());
   }
 }

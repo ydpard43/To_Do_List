@@ -68,4 +68,22 @@ describe('LocalStorageCategoryRepository', () => {
 
     expect(repository.findAll()).toEqual([{ ...category, title: 'Hogar' }]);
   });
+
+  it('should delete the category with the given id', () => {
+    const otherCategory: Category = { ...category, id: '2', title: 'Trabajo' };
+    repository.save(category);
+    repository.save(otherCategory);
+
+    repository.delete('1');
+
+    expect(repository.findAll()).toEqual([otherCategory]);
+  });
+
+  it('should keep all categories when deleting an unknown id', () => {
+    repository.save(category);
+
+    repository.delete('missing');
+
+    expect(repository.findAll()).toEqual([category]);
+  });
 });

@@ -20,6 +20,16 @@
       >
         <ion-icon slot="icon-only" name="create-outline"></ion-icon>
       </ion-button>
+      <ion-button
+        *ngIf="flags.deleteCategoryEnabled()"
+        slot="end"
+        fill="clear"
+        color="danger"
+        aria-label="Eliminar categoría"
+        (click)="confirmDelete(category)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
     </ion-item>
   </ion-list>
 
