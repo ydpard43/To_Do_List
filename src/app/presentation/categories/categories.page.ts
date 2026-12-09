@@ -19,6 +19,7 @@ import { addIcons } from 'ionicons';
 import { add, createOutline, folderOutline, trashOutline } from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
+import { TaskService } from '@app/application/services/task.service';
 import type { Category } from '@app/domain/models/category.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
@@ -45,6 +46,7 @@ import { EditCategoryComponent } from '@app/presentation/categories/components/e
 })
 export class CategoriesPage {
   private readonly categoryService = inject(CategoryService);
+  private readonly taskService = inject(TaskService);
   private readonly modalController = inject(ModalController);
   private readonly alertController = inject(AlertController);
 
@@ -79,7 +81,14 @@ export class CategoriesPage {
       message: `¿Seguro que deseas eliminar "${category.title}"?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Eliminar', role: 'destructive', handler: () => this.categoryService.delete(category.id) },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: () => {
+            this.categoryService.delete(category.id);
+            this.taskService.clearCategory(category.id);
+          },
+        },
       ],
     });
     await alert.present();

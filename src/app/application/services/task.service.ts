@@ -16,13 +16,14 @@ export class TaskService {
     this.state.set(tasks);
   }
 
-  add(title: string, dueDate?: string): void {
+  add(title: string, dueDate?: string, categoryId?: string): void {
     const task: Task = {
       id: crypto.randomUUID(),
       title: title.trim(),
       status: TaskStatus.Pending,
       createdAt: new Date().toISOString(),
       dueDate,
+      categoryId,
     };
     this.repository.save(task);
     this.state.update((tasks) => [task, ...tasks]);
@@ -41,5 +42,12 @@ export class TaskService {
   delete(id: string): void {
     this.repository.delete(id);
     this.state.update((tasks) => tasks.filter((task) => task.id !== id));
+  }
+
+  clearCategory(categoryId: string): void {
+    this.repository
+      .findAll()
+      .filter((task) => task.categoryId === categoryId)
+      .forEach((task) => this.update({ ...task, categoryId: undefined }));
   }
 }

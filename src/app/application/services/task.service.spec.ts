@@ -176,4 +176,30 @@ describe('TaskService', () => {
 
     expect(service.tasks()).toEqual([newerTask, { ...olderTask, title: 'Updated', dueDate: '2026-12-20' }]);
   });
+
+  it('should create a task with the given category', () => {
+    service.add('Buy milk', undefined, 'c1');
+
+    expect(service.tasks()[0].categoryId).toBe('c1');
+  });
+
+  it('should remove the category from the tasks that have it', () => {
+    const categorizedTask: Task = { ...olderTask, categoryId: 'c1' };
+    const otherTask: Task = { ...newerTask, categoryId: 'c2' };
+    mockRepository.findAll.and.returnValue([categorizedTask, otherTask]);
+    service.load();
+
+    service.clearCategory('c1');
+
+    expect(mockRepository.save).toHaveBeenCalledOnceWith({ ...categorizedTask, categoryId: undefined });
+    expect(service.tasks()).toEqual([otherTask, { ...categorizedTask, categoryId: undefined }]);
+  });
+
+  it('should not save anything when no task has the category', () => {
+    mockRepository.findAll.and.returnValue([olderTask, newerTask]);
+
+    service.clearCategory('c1');
+
+    expect(mockRepository.save).not.toHaveBeenCalled();
+  });
 });

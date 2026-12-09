@@ -28,6 +28,14 @@
         {{ dueDate() ? (dueDate() | date: 'mediumDate') : 'Sin fecha' }}
       </span>
     </ion-item>
+    <ion-item *ngIf="flags.taskCategoriesEnabled() && categories().length > 0">
+      <ion-select label="Categoría" interface="popover" [(ngModel)]="categoryId">
+        <ion-select-option value="">Sin categoría</ion-select-option>
+        <ion-select-option *ngFor="let category of categories()" [value]="category.id">
+          {{ category.title }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
   </ion-list>
 
   <ion-modal trigger="edit-task-due-date" [keepContentsMounted]="true" class="edit-task__date-modal">

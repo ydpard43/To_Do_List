@@ -6,7 +6,9 @@ import { AlertController, ModalController } from '@ionic/angular';
 
 import { TasksPage } from './tasks.page';
 
+import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
+import type { Category } from '@app/domain/models/category.model';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
@@ -18,12 +20,14 @@ describe('TasksPage', () => {
   let fixture: ComponentFixture<TasksPage>;
   let element: HTMLElement;
   let mockTaskService: jasmine.SpyObj<TaskService>;
+  let mockCategoryService: jasmine.SpyObj<CategoryService>;
   let mockModalController: jasmine.SpyObj<ModalController>;
   let mockModal: jasmine.SpyObj<HTMLIonModalElement>;
   let mockAlertController: jasmine.SpyObj<AlertController>;
   let mockAlert: jasmine.SpyObj<HTMLIonAlertElement>;
 
   const tasks = signal<Task[]>([]);
+  const categories = signal<Category[]>([]);
   const taskCategoriesEnabled = signal(false);
   const addTaskEnabled = signal(false);
   const completeTaskEnabled = signal(false);
@@ -35,8 +39,9 @@ describe('TasksPage', () => {
     title: 'Pending task',
     status: TaskStatus.Pending,
     createdAt: '2026-01-01T00:00:00.000Z',
-    categoryId: 'Trabajo',
+    categoryId: 'c1',
   };
+  const workCategory: Category = { id: 'c1', title: 'Trabajo', createdAt: '2026-01-01T00:00:00.000Z' };
   const completedTask: Task = {
     id: '2',
     title: 'Done task',
@@ -61,6 +66,7 @@ describe('TasksPage', () => {
 
   beforeEach(async () => {
     tasks.set([completedTask, pendingTask]);
+    categories.set([workCategory]);
     taskCategoriesEnabled.set(false);
     addTaskEnabled.set(false);
     completeTaskEnabled.set(false);
@@ -69,6 +75,7 @@ describe('TasksPage', () => {
     mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load', 'toggleCompletion', 'delete'], {
       tasks,
     });
+    mockCategoryService = jasmine.createSpyObj<CategoryService>('CategoryService', ['load'], { categories });
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
@@ -82,6 +89,7 @@ describe('TasksPage', () => {
       imports: [TasksPage],
       providers: [
         { provide: TaskService, useValue: mockTaskService },
+        { provide: CategoryService, useValue: mockCategoryService },
         {
           provide: FeatureFlagsService,
           useValue: {
@@ -172,6 +180,21 @@ describe('TasksPage', () => {
     render();
 
     expect(element.querySelector('.task-list__category')?.textContent?.trim()).toBe('Trabajo');
+  });
+
+  it('should load the categories when the page is created', () => {
+    render();
+
+    expect(mockCategoryService.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('should hide the category when it no longer exists', () => {
+    taskCategoriesEnabled.set(true);
+    categories.set([]);
+
+    render();
+
+    expect(element.querySelector('.task-list__category')).toBeNull();
   });
 
   it('should hide the add task button when the feature flag is disabled', () => {

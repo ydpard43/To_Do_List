@@ -33,8 +33,12 @@
           <p *ngIf="task.dueDate" class="task-list__date">{{ task.dueDate | date: 'mediumDate' }}</p>
         </ion-label>
       </ng-template>
-      <ion-chip *ngIf="flags.taskCategoriesEnabled() && task.categoryId" slot="end" class="task-list__category">
-        {{ task.categoryId }}
+      <ion-chip
+        *ngIf="flags.taskCategoriesEnabled() && categoryNames()[task.categoryId ?? ''] as categoryName"
+        slot="end"
+        class="task-list__category"
+      >
+        {{ categoryName }}
       </ion-chip>
       <ion-button
         *ngIf="flags.editTaskEnabled()"
