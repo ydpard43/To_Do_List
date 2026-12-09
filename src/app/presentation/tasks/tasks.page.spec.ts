@@ -6,6 +6,7 @@ import { ModalController } from '@ionic/angular';
 import { TasksPage } from './tasks.page';
 
 import { TaskService } from '@app/application/services/task.service';
+import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
@@ -21,15 +22,16 @@ describe('TasksPage', () => {
   const tasks = signal<Task[]>([]);
   const taskCategoriesEnabled = signal(false);
   const addTaskEnabled = signal(false);
+  const completeTaskEnabled = signal(false);
 
   const pendingTask: Task = {
     id: '1',
     title: 'Pending task',
-    completed: false,
+    status: TaskStatus.Pending,
     createdAt: '2026-01-01T00:00:00.000Z',
     categoryId: 'Trabajo',
   };
-  const completedTask: Task = { id: '2', title: 'Done task', completed: true, createdAt: '2026-01-02T00:00:00.000Z' };
+  const completedTask: Task = { id: '2', title: 'Done task', status: TaskStatus.Completed, createdAt: '2026-01-02T00:00:00.000Z' };
 
   const titles = (selector = '.task-list__title'): (string | undefined)[] =>
     Array.from(element.querySelectorAll(selector)).map((title) => title.textContent?.trim());
@@ -45,7 +47,8 @@ describe('TasksPage', () => {
     tasks.set([completedTask, pendingTask]);
     taskCategoriesEnabled.set(false);
     addTaskEnabled.set(false);
-    mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load'], { tasks });
+    completeTaskEnabled.set(false);
+    mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load', 'toggleCompletion'], { tasks });
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
@@ -55,7 +58,7 @@ describe('TasksPage', () => {
       imports: [TasksPage],
       providers: [
         { provide: TaskService, useValue: mockTaskService },
-        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled, addTaskEnabled } },
+        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled, addTaskEnabled, completeTaskEnabled } },
         { provide: ModalController, useValue: mockModalController },
       ],
     }).compileComponents();
@@ -83,7 +86,7 @@ describe('TasksPage', () => {
   it('should show only pending tasks when the pending filter is selected', () => {
     render();
 
-    component.setFilter('pending');
+    component.setFilter(TaskStatus.Pending);
     fixture.detectChanges();
 
     expect(titles()).toEqual(['Pending task']);
@@ -92,7 +95,7 @@ describe('TasksPage', () => {
   it('should show only completed tasks when the completed filter is selected', () => {
     render();
 
-    component.setFilter('completed');
+    component.setFilter(TaskStatus.Completed);
     fixture.detectChanges();
 
     expect(titles()).toEqual(['Done task']);
@@ -117,7 +120,7 @@ describe('TasksPage', () => {
     tasks.set([completedTask]);
     render();
 
-    component.setFilter('pending');
+    component.setFilter(TaskStatus.Pending);
     fixture.detectChanges();
 
     expect(element.querySelector('.empty-state__message')?.textContent).toContain('No tienes tareas pendientes.');
@@ -171,5 +174,37 @@ describe('TasksPage', () => {
       cssClass: 'add-task-modal',
     });
     expect(mockModal.present).toHaveBeenCalled();
+  });
+
+  it('should hide the completion checkboxes when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelectorAll('ion-checkbox').length).toBe(0);
+  });
+
+  it('should show a completion checkbox for each task when the feature flag is enabled', () => {
+    completeTaskEnabled.set(true);
+
+    render();
+
+    expect(element.querySelectorAll('ion-checkbox').length).toBe(2);
+  });
+
+  it('should check only the completed tasks', () => {
+    completeTaskEnabled.set(true);
+
+    render();
+
+    const checked = Array.from(element.querySelectorAll('ion-checkbox')).map((checkbox) => checkbox.checked);
+    expect(checked).toEqual([true, false]);
+  });
+
+  it('should toggle the task when its checkbox changes', () => {
+    completeTaskEnabled.set(true);
+    render();
+
+    element.querySelectorAll('ion-checkbox')[1].dispatchEvent(new CustomEvent('ionChange'));
+
+    expect(mockTaskService.toggleCompletion).toHaveBeenCalledOnceWith(pendingTask);
   });
 });

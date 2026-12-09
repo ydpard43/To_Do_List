@@ -1,6 +1,7 @@
-import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { DatePipe, NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
+  IonCheckbox,
   IonChip,
   IonContent,
   IonFab,
@@ -20,13 +21,15 @@ import { addIcons } from 'ionicons';
 import { add, checkmarkDoneOutline } from 'ionicons/icons';
 
 import { TaskService } from '@app/application/services/task.service';
+import { TaskStatus } from '@app/domain/models/task-status.enum';
+import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
 
 const TASK_FILTERS = [
   { value: 'all', label: 'Todas', emptyMessage: 'Aún no tienes tareas.' },
-  { value: 'pending', label: 'Pendientes', emptyMessage: 'No tienes tareas pendientes.' },
-  { value: 'completed', label: 'Completadas', emptyMessage: 'No tienes tareas completadas.' },
+  { value: TaskStatus.Pending, label: 'Pendientes', emptyMessage: 'No tienes tareas pendientes.' },
+  { value: TaskStatus.Completed, label: 'Completadas', emptyMessage: 'No tienes tareas completadas.' },
 ];
 
 @Component({
@@ -37,6 +40,8 @@ const TASK_FILTERS = [
     DatePipe,
     NgFor,
     NgIf,
+    NgTemplateOutlet,
+    IonCheckbox,
     IonChip,
     IonContent,
     IonFab,
@@ -57,6 +62,7 @@ export class TasksPage {
   private readonly modalController = inject(ModalController);
 
   readonly flags = inject(FeatureFlagsService);
+  readonly taskStatus = TaskStatus;
   readonly filters = TASK_FILTERS;
   readonly filter = signal('all');
 
@@ -65,7 +71,7 @@ export class TasksPage {
     if (this.filter() === 'all') {
       return tasks;
     }
-    return tasks.filter((task) => task.completed === (this.filter() === 'completed'));
+    return tasks.filter((task) => task.status === this.filter());
   });
 
   readonly emptyMessage = computed(() => TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage);
@@ -77,6 +83,10 @@ export class TasksPage {
 
   setFilter(value?: string | number): void {
     this.filter.set(String(value));
+  }
+
+  toggleCompletion(task: Task): void {
+    this.taskService.toggleCompletion(task);
   }
 
   async openAddTask(): Promise<void> {
