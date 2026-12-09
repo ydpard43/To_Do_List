@@ -12,6 +12,7 @@ export class FeatureFlagsService {
   readonly taskCategoriesEnabled = signal(false);
   readonly addTaskEnabled = signal(false);
   readonly completeTaskEnabled = signal(false);
+  readonly deleteTaskEnabled = signal(false);
 
   constructor() {
     const app = initializeApp(environment.firebase);
@@ -23,6 +24,7 @@ export class FeatureFlagsService {
       enable_task_categories: false,
       enable_add_task: false,
       enable_complete_task: false,
+      enable_delete_task: false,
     };
   }
 
@@ -35,5 +37,6 @@ export class FeatureFlagsService {
     this.taskCategoriesEnabled.set(getValue(this.remoteConfig, 'enable_task_categories').asBoolean());
     this.addTaskEnabled.set(getValue(this.remoteConfig, 'enable_add_task').asBoolean());
     this.completeTaskEnabled.set(getValue(this.remoteConfig, 'enable_complete_task').asBoolean());
+    this.deleteTaskEnabled.set(getValue(this.remoteConfig, 'enable_delete_task').asBoolean());
   }
 }

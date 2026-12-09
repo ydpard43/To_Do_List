@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular';
+import type { AlertButton } from '@ionic/angular';
+import { AlertController, ModalController } from '@ionic/angular';
 
 import { TasksPage } from './tasks.page';
 
@@ -18,11 +19,14 @@ describe('TasksPage', () => {
   let mockTaskService: jasmine.SpyObj<TaskService>;
   let mockModalController: jasmine.SpyObj<ModalController>;
   let mockModal: jasmine.SpyObj<HTMLIonModalElement>;
+  let mockAlertController: jasmine.SpyObj<AlertController>;
+  let mockAlert: jasmine.SpyObj<HTMLIonAlertElement>;
 
   const tasks = signal<Task[]>([]);
   const taskCategoriesEnabled = signal(false);
   const addTaskEnabled = signal(false);
   const completeTaskEnabled = signal(false);
+  const deleteTaskEnabled = signal(false);
 
   const pendingTask: Task = {
     id: '1',
@@ -31,10 +35,20 @@ describe('TasksPage', () => {
     createdAt: '2026-01-01T00:00:00.000Z',
     categoryId: 'Trabajo',
   };
-  const completedTask: Task = { id: '2', title: 'Done task', status: TaskStatus.Completed, createdAt: '2026-01-02T00:00:00.000Z' };
+  const completedTask: Task = {
+    id: '2',
+    title: 'Done task',
+    status: TaskStatus.Completed,
+    createdAt: '2026-01-02T00:00:00.000Z',
+  };
 
   const titles = (selector = '.task-list__title'): (string | undefined)[] =>
     Array.from(element.querySelectorAll(selector)).map((title) => title.textContent?.trim());
+
+  const alertButton = (text: string): AlertButton | undefined => {
+    const buttons = mockAlertController.create.calls.mostRecent().args[0]?.buttons as AlertButton[];
+    return buttons.find((button) => button.text === text);
+  };
 
   const render = (): void => {
     fixture = TestBed.createComponent(TasksPage);
@@ -48,18 +62,29 @@ describe('TasksPage', () => {
     taskCategoriesEnabled.set(false);
     addTaskEnabled.set(false);
     completeTaskEnabled.set(false);
-    mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load', 'toggleCompletion'], { tasks });
+    deleteTaskEnabled.set(false);
+    mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load', 'toggleCompletion', 'delete'], {
+      tasks,
+    });
     mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
     mockModal.present.and.resolveTo();
     mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
     mockModalController.create.and.resolveTo(mockModal);
+    mockAlert = jasmine.createSpyObj<HTMLIonAlertElement>('HTMLIonAlertElement', ['present']);
+    mockAlert.present.and.resolveTo();
+    mockAlertController = jasmine.createSpyObj<AlertController>('AlertController', ['create']);
+    mockAlertController.create.and.resolveTo(mockAlert);
 
     await TestBed.configureTestingModule({
       imports: [TasksPage],
       providers: [
         { provide: TaskService, useValue: mockTaskService },
-        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled, addTaskEnabled, completeTaskEnabled } },
+        {
+          provide: FeatureFlagsService,
+          useValue: { taskCategoriesEnabled, addTaskEnabled, completeTaskEnabled, deleteTaskEnabled },
+        },
         { provide: ModalController, useValue: mockModalController },
+        { provide: AlertController, useValue: mockAlertController },
       ],
     }).compileComponents();
   });
@@ -206,5 +231,60 @@ describe('TasksPage', () => {
     element.querySelectorAll('ion-checkbox')[1].dispatchEvent(new CustomEvent('ionChange'));
 
     expect(mockTaskService.toggleCompletion).toHaveBeenCalledOnceWith(pendingTask);
+  });
+
+  it('should hide the delete buttons when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelector('.task-list ion-button')).toBeNull();
+  });
+
+  it('should show a delete button for each task when the feature flag is enabled', () => {
+    deleteTaskEnabled.set(true);
+
+    render();
+
+    expect(element.querySelectorAll('.task-list ion-button').length).toBe(2);
+  });
+
+  it('should ask for confirmation when the delete button is clicked', () => {
+    deleteTaskEnabled.set(true);
+    render();
+    spyOn(component, 'confirmDelete').and.resolveTo();
+
+    (element.querySelector('.task-list ion-button') as HTMLElement).click();
+
+    expect(component.confirmDelete).toHaveBeenCalledOnceWith(completedTask);
+    expect(mockTaskService.delete).not.toHaveBeenCalled();
+  });
+
+  it('should present a confirmation alert with the task title', async () => {
+    render();
+
+    await component.confirmDelete(pendingTask);
+
+    const options = mockAlertController.create.calls.mostRecent().args[0];
+    expect(options?.header).toBe('¿Eliminar tarea?');
+    expect(options?.message).toContain('Pending task');
+    expect(mockAlert.present).toHaveBeenCalled();
+  });
+
+  it('should delete the task when the deletion is confirmed', async () => {
+    render();
+    await component.confirmDelete(pendingTask);
+
+    await alertButton('Eliminar')?.handler?.(undefined);
+
+    expect(mockTaskService.delete).toHaveBeenCalledOnceWith('1');
+  });
+
+  it('should not delete the task when the deletion is cancelled', async () => {
+    render();
+    await component.confirmDelete(pendingTask);
+
+    await alertButton('Cancelar')?.handler?.(undefined);
+
+    expect(alertButton('Cancelar')?.role).toBe('cancel');
+    expect(mockTaskService.delete).not.toHaveBeenCalled();
   });
 });
