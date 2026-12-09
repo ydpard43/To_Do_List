@@ -24,4 +24,9 @@ export class CategoryService {
     this.repository.save(category);
     this.state.update((categories) => [category, ...categories]);
   }
+
+  update(category: Category): void {
+    this.repository.save(category);
+    this.state.update((categories) => categories.map((current) => (current.id === category.id ? category : current)));
+  }
 }

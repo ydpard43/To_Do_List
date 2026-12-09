@@ -11,6 +11,15 @@
       <ion-label>
         <h2>{{ category.title }}</h2>
       </ion-label>
+      <ion-button
+        *ngIf="flags.editCategoryEnabled()"
+        slot="end"
+        fill="clear"
+        aria-label="Editar categoría"
+        (click)="openEditCategory(category)"
+      >
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
     </ion-item>
   </ion-list>
 
