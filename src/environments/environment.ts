@@ -1,4 +1,3 @@
-
 export const environment = {
   production: false,
   firebase: {
@@ -10,4 +9,3 @@ export const environment = {
     appId: '1:235091910651:web:9860e9f7c0362b4ad6b55e',
   },
 };
-
