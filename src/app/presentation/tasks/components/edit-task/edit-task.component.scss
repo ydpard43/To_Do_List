@@ -1,0 +1,19 @@
+.edit-task {
+  &__date {
+    color: var(--ion-color-primary);
+
+    &--empty {
+      color: var(--ion-color-medium);
+    }
+  }
+
+  &__body {
+    padding-bottom: 8px;
+  }
+
+  &__date-modal {
+    --width: fit-content;
+    --height: fit-content;
+    --border-radius: 8px;
+  }
+}

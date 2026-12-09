@@ -20,13 +20,14 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmarkDoneOutline, trashOutline } from 'ionicons/icons';
+import { add, checkmarkDoneOutline, createOutline, trashOutline } from 'ionicons/icons';
 
 import { TaskService } from '@app/application/services/task.service';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
+import { EditTaskComponent } from '@app/presentation/tasks/components/edit-task/edit-task.component';
 
 const TASK_FILTERS = [
   { value: 'all', label: 'Todas', emptyMessage: 'Aún no tienes tareas.' },
@@ -81,7 +82,7 @@ export class TasksPage {
   readonly emptyMessage = computed(() => TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage);
 
   constructor() {
-    addIcons({ add, checkmarkDoneOutline, trashOutline });
+    addIcons({ add, checkmarkDoneOutline, createOutline, trashOutline });
     this.taskService.load();
   }
 
@@ -91,6 +92,15 @@ export class TasksPage {
 
   toggleCompletion(task: Task): void {
     this.taskService.toggleCompletion(task);
+  }
+
+  async openEditTask(task: Task): Promise<void> {
+    const modal = await this.modalController.create({
+      component: EditTaskComponent,
+      componentProps: { task },
+      cssClass: 'edit-task-modal',
+    });
+    await modal.present();
   }
 
   async confirmDelete(task: Task): Promise<void> {
