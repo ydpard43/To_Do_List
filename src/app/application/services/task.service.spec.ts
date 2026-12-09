@@ -4,14 +4,15 @@ import { TaskService } from './task.service';
 
 import type { TaskRepository } from '@app/application/ports/task.repository';
 import { TASK_REPOSITORY } from '@app/application/ports/task.repository';
+import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 
 describe('TaskService', () => {
   let service: TaskService;
   let mockRepository: jasmine.SpyObj<TaskRepository>;
 
-  const olderTask: Task = { id: '1', title: 'Older', completed: false, createdAt: '2026-01-01T00:00:00.000Z' };
-  const newerTask: Task = { id: '2', title: 'Newer', completed: true, createdAt: '2026-02-01T00:00:00.000Z' };
+  const olderTask: Task = { id: '1', title: 'Older', status: TaskStatus.Pending, createdAt: '2026-01-01T00:00:00.000Z' };
+  const newerTask: Task = { id: '2', title: 'Newer', status: TaskStatus.Completed, createdAt: '2026-02-01T00:00:00.000Z' };
 
   beforeEach(() => {
     mockRepository = jasmine.createSpyObj<TaskRepository>('TaskRepository', ['findAll', 'save']);
@@ -57,7 +58,7 @@ describe('TaskService', () => {
     const [task] = mockRepository.save.calls.mostRecent().args;
     expect(task.title).toBe('Buy milk');
     expect(task.dueDate).toBe('2026-12-15');
-    expect(task.completed).toBeFalse();
+    expect(task.status).toBe(TaskStatus.Pending);
     expect(task.id).toBeTruthy();
     expect(task.createdAt).toBeTruthy();
   });
@@ -89,5 +90,44 @@ describe('TaskService', () => {
 
     const [second, first] = service.tasks();
     expect(first.id).not.toBe(second.id);
+  });
+
+  it('should complete a pending task and save it', () => {
+    mockRepository.findAll.and.returnValue([olderTask]);
+    service.load();
+
+    service.toggleCompletion(olderTask);
+
+    expect(mockRepository.save).toHaveBeenCalledOnceWith({ ...olderTask, status: TaskStatus.Completed });
+    expect(service.tasks()[0].status).toBe(TaskStatus.Completed);
+  });
+
+  it('should reopen a completed task and save it', () => {
+    mockRepository.findAll.and.returnValue([newerTask]);
+    service.load();
+
+    service.toggleCompletion(newerTask);
+
+    expect(mockRepository.save).toHaveBeenCalledOnceWith({ ...newerTask, status: TaskStatus.Pending });
+    expect(service.tasks()[0].status).toBe(TaskStatus.Pending);
+  });
+
+  it('should only change the toggled task', () => {
+    mockRepository.findAll.and.returnValue([olderTask, newerTask]);
+    service.load();
+
+    service.toggleCompletion(olderTask);
+
+    expect(service.tasks()).toEqual([newerTask, { ...olderTask, status: TaskStatus.Completed }]);
+  });
+
+  it('should keep the rest of the task data when toggling', () => {
+    const task: Task = { ...olderTask, dueDate: '2026-12-15', categoryId: 'Trabajo' };
+    mockRepository.findAll.and.returnValue([task]);
+    service.load();
+
+    service.toggleCompletion(task);
+
+    expect(service.tasks()[0]).toEqual({ ...task, status: TaskStatus.Completed });
   });
 });

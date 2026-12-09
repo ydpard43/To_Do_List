@@ -1,7 +1,9 @@
+import type { TaskStatus } from '@app/domain/models/task-status.enum';
+
 export interface Task {
   id: string;
   title: string;
-  completed: boolean;
+  status: TaskStatus;
   createdAt: string;
   categoryId?: string;
   dueDate?: string;

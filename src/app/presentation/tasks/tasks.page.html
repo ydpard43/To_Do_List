@@ -16,12 +16,23 @@
     <ion-item
       *ngFor="let task of visibleTasks()"
       class="task-list__item"
-      [class.task-list__item--completed]="task.completed"
+      [class.task-list__item--completed]="task.status === taskStatus.Completed"
     >
-      <ion-label>
-        <h2 class="task-list__title">{{ task.title }}</h2>
-        <p *ngIf="task.dueDate" class="task-list__date">{{ task.dueDate | date: 'mediumDate' }}</p>
-      </ion-label>
+      <ion-checkbox
+        *ngIf="flags.completeTaskEnabled(); else taskInfo"
+        labelPlacement="end"
+        justify="start"
+        [checked]="task.status === taskStatus.Completed"
+        (ionChange)="toggleCompletion(task)"
+      >
+        <ng-container *ngTemplateOutlet="taskInfo"></ng-container>
+      </ion-checkbox>
+      <ng-template #taskInfo>
+        <ion-label>
+          <h2 class="task-list__title">{{ task.title }}</h2>
+          <p *ngIf="task.dueDate" class="task-list__date">{{ task.dueDate | date: 'mediumDate' }}</p>
+        </ion-label>
+      </ng-template>
       <ion-chip *ngIf="flags.taskCategoriesEnabled() && task.categoryId" slot="end" class="task-list__category">
         {{ task.categoryId }}
       </ion-chip>

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import { TASK_REPOSITORY } from '@app/application/ports/task.repository';
+import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,11 +20,18 @@ export class TaskService {
     const task: Task = {
       id: crypto.randomUUID(),
       title: title.trim(),
-      completed: false,
+      status: TaskStatus.Pending,
       createdAt: new Date().toISOString(),
       dueDate,
     };
     this.repository.save(task);
     this.state.update((tasks) => [task, ...tasks]);
+  }
+
+  toggleCompletion(task: Task): void {
+    const status = task.status === TaskStatus.Completed ? TaskStatus.Pending : TaskStatus.Completed;
+    const updated = { ...task, status };
+    this.repository.save(updated);
+    this.state.update((tasks) => tasks.map((current) => (current.id === task.id ? updated : current)));
   }
 }

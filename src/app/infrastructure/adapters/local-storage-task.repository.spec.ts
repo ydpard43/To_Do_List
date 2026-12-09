@@ -1,11 +1,12 @@
 import { LocalStorageTaskRepository, TASKS_STORAGE_KEY } from './local-storage-task.repository';
 
+import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 
 describe('LocalStorageTaskRepository', () => {
   let repository: LocalStorageTaskRepository;
 
-  const task: Task = { id: '1', title: 'Buy milk', completed: false, createdAt: '2026-03-01T00:00:00.000Z' };
+  const task: Task = { id: '1', title: 'Buy milk', status: TaskStatus.Pending, createdAt: '2026-03-01T00:00:00.000Z' };
 
   beforeEach(() => {
     localStorage.clear();
