@@ -96,8 +96,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "::development",
-            "runnerConfig": "vitest.config.mts",
-            "setupFiles": ["src/test-setup.ts"],
+            "runner": "karma",
+            "browsers": ["ChromeHeadless"],
             "tsConfig": "tsconfig.spec.json"
           }
         },

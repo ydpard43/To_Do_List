@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Mis tareas</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="filter()" (ionChange)="setFilter($event.detail.value)">
+      <ion-segment-button *ngFor="let option of filters" [value]="option.value">
+        <ion-label>{{ option.label }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-list *ngIf="visibleTasks().length > 0; else emptyState" class="task-list">
+    <ion-item
+      *ngFor="let task of visibleTasks()"
+      class="task-list__item"
+      [class.task-list__item--completed]="task.completed"
+    >
+      <ion-label>
+        <h2 class="task-list__title">{{ task.title }}</h2>
+        <p *ngIf="task.dueDate" class="task-list__date">{{ task.dueDate | date: 'mediumDate' }}</p>
+      </ion-label>
+      <ion-chip *ngIf="flags.taskCategoriesEnabled() && task.categoryId" slot="end" class="task-list__category">
+        {{ task.categoryId }}
+      </ion-chip>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <ion-icon name="checkmark-done-outline" aria-hidden="true" class="empty-state__icon"></ion-icon>
+      <p class="empty-state__message">{{ emptyMessage() }}</p>
+    </div>
+  </ng-template>
+</ion-content>

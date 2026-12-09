@@ -1,0 +1,17 @@
+import { Injectable } from '@angular/core';
+
+import type { TaskRepository } from '@app/application/ports/task.repository';
+import type { Task } from '@app/domain/models/task.model';
+
+export const TASKS_STORAGE_KEY = 'tasks';
+
+@Injectable({ providedIn: 'root' })
+export class LocalStorageTaskRepository implements TaskRepository {
+  findAll(): Task[] {
+    try {
+      return JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY) ?? '[]') as Task[];
+    } catch {
+      return [];
+    }
+  }
+}

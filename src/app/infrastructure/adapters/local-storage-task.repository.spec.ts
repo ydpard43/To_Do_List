@@ -1,0 +1,48 @@
+import { LocalStorageTaskRepository, TASKS_STORAGE_KEY } from './local-storage-task.repository';
+
+import type { Task } from '@app/domain/models/task.model';
+
+describe('LocalStorageTaskRepository', () => {
+  let repository: LocalStorageTaskRepository;
+
+  const task: Task = { id: '1', title: 'Buy milk', completed: false, createdAt: '2026-03-01T00:00:00.000Z' };
+
+  beforeEach(() => {
+    localStorage.clear();
+    repository = new LocalStorageTaskRepository();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('should return an empty list when nothing is stored', () => {
+    const tasks = repository.findAll();
+
+    expect(tasks).toEqual([]);
+  });
+
+  it('should return the stored tasks', () => {
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify([task]));
+
+    const tasks = repository.findAll();
+
+    expect(tasks).toEqual([task]);
+  });
+
+  it('should return an empty list when the stored data is corrupted', () => {
+    localStorage.setItem(TASKS_STORAGE_KEY, 'not-json');
+
+    const tasks = repository.findAll();
+
+    expect(tasks).toEqual([]);
+  });
+
+  it('should read from the tasks storage key', () => {
+    spyOn(localStorage, 'getItem').and.callThrough();
+
+    repository.findAll();
+
+    expect(localStorage.getItem).toHaveBeenCalledWith(TASKS_STORAGE_KEY);
+  });
+});
