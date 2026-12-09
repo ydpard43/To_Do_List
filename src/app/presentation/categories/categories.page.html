@@ -2,11 +2,18 @@
   <ion-toolbar>
     <ion-title>Categorías</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar categoría"
+      [value]="search()"
+      (ionInput)="setSearch($event.detail.value)"
+    ></ion-searchbar>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list *ngIf="categories().length > 0; else emptyState">
-    <ion-item *ngFor="let category of categories()">
+  <ion-list *ngIf="visibleCategories().length > 0; else emptyState">
+    <ion-item *ngFor="let category of visibleCategories()">
       <ion-icon slot="start" name="folder-outline" aria-hidden="true"></ion-icon>
       <ion-label>
         <h2>{{ category.title }}</h2>
@@ -36,7 +43,7 @@
   <ng-template #emptyState>
     <div class="empty-state">
       <ion-icon name="folder-outline" aria-hidden="true" class="empty-state__icon"></ion-icon>
-      <p class="empty-state__message">Aún no tienes categorías.</p>
+      <p class="empty-state__message">{{ emptyMessage() }}</p>
     </div>
   </ng-template>
 

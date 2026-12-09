@@ -1,5 +1,5 @@
 import { NgFor, NgIf } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   AlertController,
   IonButton,
@@ -11,6 +11,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonSearchbar,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -21,6 +22,7 @@ import { add, createOutline, folderOutline, trashOutline } from 'ionicons/icons'
 import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
 import type { Category } from '@app/domain/models/category.model';
+import { matchesText } from '@app/domain/utils/text-search';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
 import { EditCategoryComponent } from '@app/presentation/categories/components/edit-category/edit-category.component';
@@ -40,6 +42,7 @@ import { EditCategoryComponent } from '@app/presentation/categories/components/e
     IonItem,
     IonLabel,
     IonList,
+    IonSearchbar,
     IonTitle,
     IonToolbar,
   ],
@@ -52,10 +55,23 @@ export class CategoriesPage {
 
   readonly flags = inject(FeatureFlagsService);
   readonly categories = this.categoryService.categories;
+  readonly search = signal('');
+
+  readonly visibleCategories = computed(() =>
+    this.categories().filter((category) => matchesText(category.title, this.search())),
+  );
+
+  readonly emptyMessage = computed(() =>
+    this.search().trim() ? 'No hay categorías que coincidan con la búsqueda.' : 'Aún no tienes categorías.',
+  );
 
   constructor() {
     addIcons({ add, createOutline, folderOutline, trashOutline });
     this.categoryService.load();
+  }
+
+  setSearch(value?: string | null): void {
+    this.search.set(value ?? '');
   }
 
   async openAddCategory(): Promise<void> {

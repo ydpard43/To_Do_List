@@ -356,4 +356,145 @@ describe('TasksPage', () => {
     });
     expect(mockModal.present).toHaveBeenCalled();
   });
+
+  it('should always show the search bar', () => {
+    render();
+
+    expect(element.querySelector('ion-searchbar')).not.toBeNull();
+  });
+
+  it('should update the search when the user types', () => {
+    render();
+
+    element
+      .querySelector('ion-searchbar')
+      ?.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'pending' } }));
+
+    expect(component.search()).toBe('pending');
+  });
+
+  it('should show only the tasks whose title matches the search', () => {
+    render();
+
+    component.setSearch('pending');
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Pending task']);
+  });
+
+  it('should combine the search with the status filter', () => {
+    render();
+
+    component.setSearch('task');
+    component.setFilter(TaskStatus.Completed);
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Done task']);
+  });
+
+  it('should show all tasks again when the search is cleared', () => {
+    render();
+    component.setSearch('pending');
+
+    component.setSearch(null);
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Done task', 'Pending task']);
+  });
+
+  it('should show a search message when no task matches', () => {
+    render();
+
+    component.setSearch('xyz');
+    fixture.detectChanges();
+
+    expect(element.querySelector('.empty-state__message')?.textContent).toContain(
+      'No hay tareas que coincidan con la búsqueda.',
+    );
+  });
+
+  it('should not search by category name', () => {
+    taskCategoriesEnabled.set(true);
+    render();
+
+    component.setSearch('trabajo');
+    fixture.detectChanges();
+
+    expect(titles()).toEqual([]);
+  });
+
+  it('should hide the category filter when categories are disabled', () => {
+    render();
+
+    expect(element.querySelector('ion-select')).toBeNull();
+  });
+
+  it('should hide the category filter when there are no categories', () => {
+    taskCategoriesEnabled.set(true);
+    categories.set([]);
+
+    render();
+
+    expect(element.querySelector('ion-select')).toBeNull();
+  });
+
+  it('should show the category filter when categories are enabled', () => {
+    taskCategoriesEnabled.set(true);
+
+    render();
+
+    expect(element.querySelector('ion-select')).not.toBeNull();
+  });
+
+  it('should show all categories in the category filter', () => {
+    taskCategoriesEnabled.set(true);
+
+    render();
+
+    const options = Array.from(element.querySelectorAll('ion-select-option')).map((option) =>
+      option.textContent?.trim(),
+    );
+    expect(options).toEqual(['Todas', 'Trabajo']);
+  });
+
+  it('should update the category filter when a category is selected', () => {
+    taskCategoriesEnabled.set(true);
+    render();
+
+    element.querySelector('ion-select')?.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'c1' } }));
+
+    expect(component.categoryFilter()).toBe('c1');
+  });
+
+  it('should show only the tasks of the selected category', () => {
+    render();
+
+    component.setCategoryFilter('c1');
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Pending task']);
+  });
+
+  it('should combine the category filter with the status filter', () => {
+    render();
+
+    component.setCategoryFilter('c1');
+    component.setFilter(TaskStatus.Completed);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.empty-state__message')?.textContent).toContain(
+      'No tienes tareas en esta categoría.',
+    );
+  });
+
+  it('should show all tasks when the selected category no longer exists', () => {
+    render();
+    component.setCategoryFilter('c1');
+
+    categories.set([]);
+    fixture.detectChanges();
+
+    expect(component.activeCategory()).toBe('all');
+    expect(titles()).toEqual(['Done task', 'Pending task']);
+  });
 });

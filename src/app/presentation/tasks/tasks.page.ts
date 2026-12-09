@@ -13,8 +13,11 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonSearchbar,
   IonSegment,
   IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
   IonTitle,
   IonToolbar,
   ModalController,
@@ -26,6 +29,7 @@ import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
+import { matchesText } from '@app/domain/utils/text-search';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
 import { EditTaskComponent } from '@app/presentation/tasks/components/edit-task/edit-task.component';
@@ -56,8 +60,11 @@ const TASK_FILTERS = [
     IonItem,
     IonLabel,
     IonList,
+    IonSearchbar,
     IonSegment,
     IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
     IonTitle,
     IonToolbar,
   ],
@@ -72,20 +79,38 @@ export class TasksPage {
   readonly taskStatus = TaskStatus;
   readonly filters = TASK_FILTERS;
   readonly filter = signal('all');
-
-  readonly visibleTasks = computed(() => {
-    const tasks = this.taskService.tasks();
-    if (this.filter() === 'all') {
-      return tasks;
-    }
-    return tasks.filter((task) => task.status === this.filter());
-  });
+  readonly search = signal('');
+  readonly categoryFilter = signal('all');
+  readonly categories = this.categoryService.categories;
 
   readonly categoryNames = computed<Record<string, string>>(() =>
-    Object.fromEntries(this.categoryService.categories().map(({ id, title }) => [id, title])),
+    Object.fromEntries(this.categories().map(({ id, title }) => [id, title])),
   );
 
-  readonly emptyMessage = computed(() => TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage);
+  readonly activeCategory = computed(() =>
+    this.categoryNames()[this.categoryFilter()] ? this.categoryFilter() : 'all',
+  );
+
+  readonly visibleTasks = computed(() =>
+    this.taskService
+      .tasks()
+      .filter(
+        (task) =>
+          (this.filter() === 'all' || task.status === this.filter()) &&
+          (this.activeCategory() === 'all' || task.categoryId === this.activeCategory()) &&
+          matchesText(task.title, this.search()),
+      ),
+  );
+
+  readonly emptyMessage = computed(() => {
+    if (this.search().trim()) {
+      return 'No hay tareas que coincidan con la búsqueda.';
+    }
+    if (this.activeCategory() !== 'all') {
+      return 'No tienes tareas en esta categoría.';
+    }
+    return TASK_FILTERS.find(({ value }) => value === this.filter())?.emptyMessage;
+  });
 
   constructor() {
     addIcons({ add, checkmarkDoneOutline, createOutline, trashOutline });
@@ -95,6 +120,14 @@ export class TasksPage {
 
   setFilter(value?: string | number): void {
     this.filter.set(String(value));
+  }
+
+  setSearch(value?: string | null): void {
+    this.search.set(value ?? '');
+  }
+
+  setCategoryFilter(value?: string): void {
+    this.categoryFilter.set(value ?? 'all');
   }
 
   toggleCompletion(task: Task): void {

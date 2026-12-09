@@ -9,6 +9,27 @@
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
+  <ion-toolbar *ngIf="flags.taskCategoriesEnabled() && categories().length > 0">
+    <ion-select
+      label="Categoría"
+      interface="popover"
+      class="task-filter"
+      [value]="activeCategory()"
+      (ionChange)="setCategoryFilter($event.detail.value)"
+    >
+      <ion-select-option value="all">Todas</ion-select-option>
+      <ion-select-option *ngFor="let category of categories()" [value]="category.id">
+        {{ category.title }}
+      </ion-select-option>
+    </ion-select>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar tarea"
+      [value]="search()"
+      (ionInput)="setSearch($event.detail.value)"
+    ></ion-searchbar>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
