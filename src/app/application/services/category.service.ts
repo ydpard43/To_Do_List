@@ -29,4 +29,9 @@ export class CategoryService {
     this.repository.save(category);
     this.state.update((categories) => categories.map((current) => (current.id === category.id ? category : current)));
   }
+
+  delete(id: string): void {
+    this.repository.delete(id);
+    this.state.update((categories) => categories.filter((category) => category.id !== id));
+  }
 }

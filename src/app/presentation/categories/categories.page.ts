@@ -1,6 +1,7 @@
 import { NgFor, NgIf } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import {
+  AlertController,
   IonButton,
   IonContent,
   IonFab,
@@ -15,7 +16,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, createOutline, folderOutline } from 'ionicons/icons';
+import { add, createOutline, folderOutline, trashOutline } from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
 import type { Category } from '@app/domain/models/category.model';
@@ -45,12 +46,13 @@ import { EditCategoryComponent } from '@app/presentation/categories/components/e
 export class CategoriesPage {
   private readonly categoryService = inject(CategoryService);
   private readonly modalController = inject(ModalController);
+  private readonly alertController = inject(AlertController);
 
   readonly flags = inject(FeatureFlagsService);
   readonly categories = this.categoryService.categories;
 
   constructor() {
-    addIcons({ add, createOutline, folderOutline });
+    addIcons({ add, createOutline, folderOutline, trashOutline });
     this.categoryService.load();
   }
 
@@ -69,5 +71,17 @@ export class CategoriesPage {
       cssClass: 'edit-category-modal',
     });
     await modal.present();
+  }
+
+  async confirmDelete(category: Category): Promise<void> {
+    const alert = await this.alertController.create({
+      header: '¿Eliminar categoría?',
+      message: `¿Seguro que deseas eliminar "${category.title}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'destructive', handler: () => this.categoryService.delete(category.id) },
+      ],
+    });
+    await alert.present();
   }
 }
