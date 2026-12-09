@@ -28,11 +28,14 @@ export class TaskService {
     this.state.update((tasks) => [task, ...tasks]);
   }
 
+  update(task: Task): void {
+    this.repository.save(task);
+    this.state.update((tasks) => tasks.map((current) => (current.id === task.id ? task : current)));
+  }
+
   toggleCompletion(task: Task): void {
     const status = task.status === TaskStatus.Completed ? TaskStatus.Pending : TaskStatus.Completed;
-    const updated = { ...task, status };
-    this.repository.save(updated);
-    this.state.update((tasks) => tasks.map((current) => (current.id === task.id ? updated : current)));
+    this.update({ ...task, status });
   }
 
   delete(id: string): void {

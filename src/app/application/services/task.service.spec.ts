@@ -158,4 +158,22 @@ describe('TaskService', () => {
 
     expect(service.tasks()).toEqual([newerTask]);
   });
+
+  it('should save the updated task in the repository', () => {
+    mockRepository.findAll.and.returnValue([olderTask]);
+    service.load();
+
+    service.update({ ...olderTask, title: 'Updated' });
+
+    expect(mockRepository.save).toHaveBeenCalledOnceWith({ ...olderTask, title: 'Updated' });
+  });
+
+  it('should replace only the updated task in the list', () => {
+    mockRepository.findAll.and.returnValue([olderTask, newerTask]);
+    service.load();
+
+    service.update({ ...olderTask, title: 'Updated', dueDate: '2026-12-20' });
+
+    expect(service.tasks()).toEqual([newerTask, { ...olderTask, title: 'Updated', dueDate: '2026-12-20' }]);
+  });
 });

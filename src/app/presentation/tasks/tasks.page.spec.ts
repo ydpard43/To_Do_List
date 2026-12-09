@@ -11,6 +11,7 @@ import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
+import { EditTaskComponent } from '@app/presentation/tasks/components/edit-task/edit-task.component';
 
 describe('TasksPage', () => {
   let component: TasksPage;
@@ -27,6 +28,7 @@ describe('TasksPage', () => {
   const addTaskEnabled = signal(false);
   const completeTaskEnabled = signal(false);
   const deleteTaskEnabled = signal(false);
+  const editTaskEnabled = signal(false);
 
   const pendingTask: Task = {
     id: '1',
@@ -63,6 +65,7 @@ describe('TasksPage', () => {
     addTaskEnabled.set(false);
     completeTaskEnabled.set(false);
     deleteTaskEnabled.set(false);
+    editTaskEnabled.set(false);
     mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load', 'toggleCompletion', 'delete'], {
       tasks,
     });
@@ -81,7 +84,13 @@ describe('TasksPage', () => {
         { provide: TaskService, useValue: mockTaskService },
         {
           provide: FeatureFlagsService,
-          useValue: { taskCategoriesEnabled, addTaskEnabled, completeTaskEnabled, deleteTaskEnabled },
+          useValue: {
+            taskCategoriesEnabled,
+            addTaskEnabled,
+            completeTaskEnabled,
+            deleteTaskEnabled,
+            editTaskEnabled,
+          },
         },
         { provide: ModalController, useValue: mockModalController },
         { provide: AlertController, useValue: mockAlertController },
@@ -286,5 +295,42 @@ describe('TasksPage', () => {
 
     expect(alertButton('Cancelar')?.role).toBe('cancel');
     expect(mockTaskService.delete).not.toHaveBeenCalled();
+  });
+
+  it('should hide the edit buttons when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelector('ion-icon[name="create-outline"]')).toBeNull();
+  });
+
+  it('should show an edit button for each task when the feature flag is enabled', () => {
+    editTaskEnabled.set(true);
+
+    render();
+
+    expect(element.querySelectorAll('ion-icon[name="create-outline"]').length).toBe(2);
+  });
+
+  it('should call openEditTask when the edit button is clicked', () => {
+    editTaskEnabled.set(true);
+    render();
+    spyOn(component, 'openEditTask').and.resolveTo();
+
+    (element.querySelector('.task-list ion-button') as HTMLElement).click();
+
+    expect(component.openEditTask).toHaveBeenCalledOnceWith(completedTask);
+  });
+
+  it('should create and present the edit task modal with the task', async () => {
+    render();
+
+    await component.openEditTask(pendingTask);
+
+    expect(mockModalController.create).toHaveBeenCalledWith({
+      component: EditTaskComponent,
+      componentProps: { task: pendingTask },
+      cssClass: 'edit-task-modal',
+    });
+    expect(mockModal.present).toHaveBeenCalled();
   });
 });

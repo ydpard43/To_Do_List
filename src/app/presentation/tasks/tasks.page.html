@@ -37,6 +37,15 @@
         {{ task.categoryId }}
       </ion-chip>
       <ion-button
+        *ngIf="flags.editTaskEnabled()"
+        slot="end"
+        fill="clear"
+        aria-label="Editar tarea"
+        (click)="openEditTask(task)"
+      >
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button
         *ngIf="flags.deleteTaskEnabled()"
         slot="end"
         fill="clear"

@@ -36,7 +36,8 @@
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
 
-.add-task-modal {
+.add-task-modal,
+.edit-task-modal {
   --width: min(90%, 360px);
   --height: auto;
   --border-radius: 14px;
