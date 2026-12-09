@@ -1,0 +1,17 @@
+import { Injectable } from '@angular/core';
+
+import type { CategoryRepository } from '@app/application/ports/category.repository';
+import type { Category } from '@app/domain/models/category.model';
+
+export const CATEGORIES_STORAGE_KEY = 'categories';
+
+@Injectable({ providedIn: 'root' })
+export class LocalStorageCategoryRepository implements CategoryRepository {
+  findAll(): Category[] {
+    try {
+      return JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) ?? '[]') as Category[];
+    } catch {
+      return [];
+    }
+  }
+}
