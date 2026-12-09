@@ -34,4 +34,10 @@
       <p class="empty-state__message">{{ emptyMessage() }}</p>
     </div>
   </ng-template>
+
+  <ion-fab *ngIf="flags.addTaskEnabled()" slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Agregar tarea" (click)="openAddTask()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

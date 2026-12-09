@@ -14,7 +14,7 @@ describe('TaskService', () => {
   const newerTask: Task = { id: '2', title: 'Newer', completed: true, createdAt: '2026-02-01T00:00:00.000Z' };
 
   beforeEach(() => {
-    mockRepository = jasmine.createSpyObj<TaskRepository>('TaskRepository', ['findAll']);
+    mockRepository = jasmine.createSpyObj<TaskRepository>('TaskRepository', ['findAll', 'save']);
 
     TestBed.configureTestingModule({
       providers: [{ provide: TASK_REPOSITORY, useValue: mockRepository }],
@@ -49,5 +49,45 @@ describe('TaskService', () => {
     service.load();
 
     expect(service.tasks()).toEqual([]);
+  });
+
+  it('should save a new pending task in the repository', () => {
+    service.add('Buy milk', '2026-12-15');
+
+    const [task] = mockRepository.save.calls.mostRecent().args;
+    expect(task.title).toBe('Buy milk');
+    expect(task.dueDate).toBe('2026-12-15');
+    expect(task.completed).toBeFalse();
+    expect(task.id).toBeTruthy();
+    expect(task.createdAt).toBeTruthy();
+  });
+
+  it('should add the new task at the top of the list', () => {
+    mockRepository.findAll.and.returnValue([olderTask]);
+    service.load();
+
+    service.add('Buy milk');
+
+    expect(service.tasks().map(({ title }) => title)).toEqual(['Buy milk', 'Older']);
+  });
+
+  it('should trim the title of the new task', () => {
+    service.add('  Buy milk  ');
+
+    expect(service.tasks()[0].title).toBe('Buy milk');
+  });
+
+  it('should create a task without due date when none is given', () => {
+    service.add('Buy milk');
+
+    expect(service.tasks()[0].dueDate).toBeUndefined();
+  });
+
+  it('should generate a different id for each task', () => {
+    service.add('First');
+    service.add('Second');
+
+    const [second, first] = service.tasks();
+    expect(first.id).not.toBe(second.id);
   });
 });

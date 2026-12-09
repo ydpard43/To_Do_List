@@ -14,4 +14,16 @@ export class TaskService {
     const tasks = this.repository.findAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     this.state.set(tasks);
   }
+
+  add(title: string, dueDate?: string): void {
+    const task: Task = {
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      completed: false,
+      createdAt: new Date().toISOString(),
+      dueDate,
+    };
+    this.repository.save(task);
+    this.state.update((tasks) => [task, ...tasks]);
+  }
 }

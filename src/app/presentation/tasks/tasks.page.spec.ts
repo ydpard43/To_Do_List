@@ -1,21 +1,26 @@
 import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { ModalController } from '@ionic/angular';
 
 import { TasksPage } from './tasks.page';
 
 import { TaskService } from '@app/application/services/task.service';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
+import { AddTaskComponent } from '@app/presentation/tasks/components/add-task/add-task.component';
 
 describe('TasksPage', () => {
   let component: TasksPage;
   let fixture: ComponentFixture<TasksPage>;
   let element: HTMLElement;
   let mockTaskService: jasmine.SpyObj<TaskService>;
+  let mockModalController: jasmine.SpyObj<ModalController>;
+  let mockModal: jasmine.SpyObj<HTMLIonModalElement>;
 
   const tasks = signal<Task[]>([]);
   const taskCategoriesEnabled = signal(false);
+  const addTaskEnabled = signal(false);
 
   const pendingTask: Task = {
     id: '1',
@@ -39,13 +44,19 @@ describe('TasksPage', () => {
   beforeEach(async () => {
     tasks.set([completedTask, pendingTask]);
     taskCategoriesEnabled.set(false);
+    addTaskEnabled.set(false);
     mockTaskService = jasmine.createSpyObj<TaskService>('TaskService', ['load'], { tasks });
+    mockModal = jasmine.createSpyObj<HTMLIonModalElement>('HTMLIonModalElement', ['present']);
+    mockModal.present.and.resolveTo();
+    mockModalController = jasmine.createSpyObj<ModalController>('ModalController', ['create']);
+    mockModalController.create.and.resolveTo(mockModal);
 
     await TestBed.configureTestingModule({
       imports: [TasksPage],
       providers: [
         { provide: TaskService, useValue: mockTaskService },
-        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled } },
+        { provide: FeatureFlagsService, useValue: { taskCategoriesEnabled, addTaskEnabled } },
+        { provide: ModalController, useValue: mockModalController },
       ],
     }).compileComponents();
   });
@@ -124,5 +135,41 @@ describe('TasksPage', () => {
     render();
 
     expect(element.querySelector('.task-list__category')?.textContent?.trim()).toBe('Trabajo');
+  });
+
+  it('should hide the add task button when the feature flag is disabled', () => {
+    render();
+
+    expect(element.querySelector('ion-fab-button')).toBeNull();
+  });
+
+  it('should show the add task button when the feature flag is enabled', () => {
+    addTaskEnabled.set(true);
+
+    render();
+
+    expect(element.querySelector('ion-fab-button')).not.toBeNull();
+  });
+
+  it('should call openAddTask when the add button is clicked', () => {
+    addTaskEnabled.set(true);
+    render();
+    spyOn(component, 'openAddTask').and.resolveTo();
+
+    (element.querySelector('ion-fab-button') as HTMLElement).click();
+
+    expect(component.openAddTask).toHaveBeenCalled();
+  });
+
+  it('should create and present the add task modal', async () => {
+    render();
+
+    await component.openAddTask();
+
+    expect(mockModalController.create).toHaveBeenCalledWith({
+      component: AddTaskComponent,
+      cssClass: 'add-task-modal',
+    });
+    expect(mockModal.present).toHaveBeenCalled();
   });
 });
