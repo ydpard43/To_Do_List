@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { initializeApp } from 'firebase/app';
 import type { RemoteConfig } from 'firebase/remote-config';
-import { getRemoteConfig, fetchAndActivate, getValue } from 'firebase/remote-config';
+import { activate, getRemoteConfig, fetchAndActivate, getValue, onConfigUpdate } from 'firebase/remote-config';
 
 import { environment } from '@env/environment';
 
@@ -42,6 +42,22 @@ export class FeatureFlagsService {
     } catch (err) {
       console.warn('[RemoteConfig] usando valores por defecto', err);
     }
+    this.applyFlags();
+    this.listenForUpdates();
+  }
+
+  private listenForUpdates(): void {
+    onConfigUpdate(this.remoteConfig, {
+      next: async () => {
+        await activate(this.remoteConfig);
+        this.applyFlags();
+      },
+      error: (err) => console.warn('[RemoteConfig] sin actualizaciones en tiempo real', err),
+      complete: () => undefined,
+    });
+  }
+
+  private applyFlags(): void {
     this.taskCategoriesEnabled.set(getValue(this.remoteConfig, 'enable_task_categories').asBoolean());
     this.addTaskEnabled.set(getValue(this.remoteConfig, 'enable_add_task').asBoolean());
     this.completeTaskEnabled.set(getValue(this.remoteConfig, 'enable_complete_task').asBoolean());
