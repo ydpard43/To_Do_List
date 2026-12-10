@@ -27,7 +27,7 @@ bootstrapApplication(AppComponent, {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: TASK_REPOSITORY, useClass: LocalStorageTaskRepository },
     { provide: CATEGORY_REPOSITORY, useClass: LocalStorageCategoryRepository },
-    provideIonicAngular(),
+    provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideAppInitializer(() => inject(FeatureFlagsService).load()),
   ],

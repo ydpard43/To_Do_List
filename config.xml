@@ -17,4 +17,7 @@
         <icon density="xxhdpi" src="resources/android/icon/xxhdpi.png" background="resources/android/icon/xxhdpi-background.png" foreground="resources/android/icon/xxhdpi-foreground.png" monochrome="resources/android/icon/xxhdpi-monochrome.png" />
         <icon density="xxxhdpi" src="resources/android/icon/xxxhdpi.png" background="resources/android/icon/xxxhdpi-background.png" foreground="resources/android/icon/xxxhdpi-foreground.png" monochrome="resources/android/icon/xxxhdpi-monochrome.png" />
     </platform>
+    <platform name="ios">
+        <icon src="resources/ios/icon.png" width="1024" height="1024" />
+    </platform>
 </widget>
