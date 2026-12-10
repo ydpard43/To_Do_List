@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.yohann.todolist" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Mis tareas</name>
+    <description>Lista de tareas con categorías, construida con Ionic, Angular y Cordova.</description>
+    <author>Yohann Pardo</author>
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#f5f7fb" />
+    <platform name="android">
+        <preference name="AndroidWindowSplashScreenAnimatedIcon" value="resources/android/splash.xml" />
+        <icon density="ldpi" src="resources/android/icon/ldpi.png" background="resources/android/icon/ldpi-background.png" foreground="resources/android/icon/ldpi-foreground.png" monochrome="resources/android/icon/ldpi-monochrome.png" />
+        <icon density="mdpi" src="resources/android/icon/mdpi.png" background="resources/android/icon/mdpi-background.png" foreground="resources/android/icon/mdpi-foreground.png" monochrome="resources/android/icon/mdpi-monochrome.png" />
+        <icon density="hdpi" src="resources/android/icon/hdpi.png" background="resources/android/icon/hdpi-background.png" foreground="resources/android/icon/hdpi-foreground.png" monochrome="resources/android/icon/hdpi-monochrome.png" />
+        <icon density="xhdpi" src="resources/android/icon/xhdpi.png" background="resources/android/icon/xhdpi-background.png" foreground="resources/android/icon/xhdpi-foreground.png" monochrome="resources/android/icon/xhdpi-monochrome.png" />
+        <icon density="xxhdpi" src="resources/android/icon/xxhdpi.png" background="resources/android/icon/xxhdpi-background.png" foreground="resources/android/icon/xxhdpi-foreground.png" monochrome="resources/android/icon/xxhdpi-monochrome.png" />
+        <icon density="xxxhdpi" src="resources/android/icon/xxxhdpi.png" background="resources/android/icon/xxxhdpi-background.png" foreground="resources/android/icon/xxxhdpi-foreground.png" monochrome="resources/android/icon/xxxhdpi-monochrome.png" />
+    </platform>
+</widget>
