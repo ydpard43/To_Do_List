@@ -1,0 +1,54 @@
+{
+  "parameterGroups": {
+    "tareas": {
+      "description": "Acciones sobre las tareas",
+      "parameters": {
+        "enable_add_task": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para crear tareas",
+          "valueType": "BOOLEAN"
+        },
+        "enable_complete_task": {
+          "defaultValue": { "value": "true" },
+          "description": "Permite marcar tareas como completadas",
+          "valueType": "BOOLEAN"
+        },
+        "enable_edit_task": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para editar tareas",
+          "valueType": "BOOLEAN"
+        },
+        "enable_delete_task": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para eliminar tareas",
+          "valueType": "BOOLEAN"
+        }
+      }
+    },
+    "categorias": {
+      "description": "Categorías y su uso en las tareas",
+      "parameters": {
+        "enable_task_categories": {
+          "defaultValue": { "value": "true" },
+          "description": "Activa las categorías: pestaña, asignación a tareas y filtro",
+          "valueType": "BOOLEAN"
+        },
+        "enable_add_category": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para crear categorías",
+          "valueType": "BOOLEAN"
+        },
+        "enable_edit_category": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para editar categorías",
+          "valueType": "BOOLEAN"
+        },
+        "enable_delete_category": {
+          "defaultValue": { "value": "true" },
+          "description": "Muestra el botón para eliminar categorías",
+          "valueType": "BOOLEAN"
+        }
+      }
+    }
+  }
+}
