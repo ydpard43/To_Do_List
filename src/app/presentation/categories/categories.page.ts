@@ -17,7 +17,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmark, createOutline, folderOutline, searchOutline, trashOutline } from 'ionicons/icons';
+import { add, albumsOutline, createOutline, folderOutline, searchOutline, trashOutline } from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
@@ -70,7 +70,7 @@ export class CategoriesPage {
   );
 
   constructor() {
-    addIcons({ add, checkmark, createOutline, folderOutline, searchOutline, trashOutline });
+    addIcons({ add, albumsOutline, createOutline, folderOutline, searchOutline, trashOutline });
     this.categoryService.load();
   }
 
