@@ -16,6 +16,7 @@
 
 # Ionic / Capacitor / Cordova
 /.ionic
+/.firebase
 /.sourcemaps
 /.versions
 /platforms
