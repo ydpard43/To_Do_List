@@ -6,10 +6,8 @@ import {
   IonButtons,
   IonDatetime,
   IonHeader,
+  IonIcon,
   IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
   IonModal,
   IonSelect,
   IonSelectOption,
@@ -17,10 +15,21 @@ import {
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  calendarClearOutline,
+  calendarOutline,
+  chevronDownOutline,
+  close,
+  createOutline,
+  pricetagOutline,
+  saveOutline,
+} from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
+import { categoryColor } from '@app/presentation/shared/category-color';
 
 @Component({
   selector: 'app-add-task',
@@ -35,10 +44,8 @@ import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.
     IonButtons,
     IonDatetime,
     IonHeader,
+    IonIcon,
     IonInput,
-    IonItem,
-    IonLabel,
-    IonList,
     IonModal,
     IonSelect,
     IonSelectOption,
@@ -53,11 +60,28 @@ export class AddTaskComponent {
 
   readonly flags = inject(FeatureFlagsService);
   readonly categories = this.categoryService.categories;
+  readonly categoryColor = categoryColor;
 
   readonly title = signal('');
   readonly dueDate = signal<string | null>(null);
   readonly categoryId = signal('');
   readonly canSave = computed(() => this.title().trim().length > 0);
+
+  constructor() {
+    addIcons({
+      calendarClearOutline,
+      calendarOutline,
+      chevronDownOutline,
+      close,
+      createOutline,
+      pricetagOutline,
+      saveOutline,
+    });
+  }
+
+  clearDate(): void {
+    this.dueDate.set(null);
+  }
 
   async save(): Promise<void> {
     if (!this.canSave()) {

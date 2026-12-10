@@ -1,0 +1,12 @@
+ion-tab-button.tab-selected::part(native)::after {
+  content: '';
+  position: absolute;
+  top: auto;
+  bottom: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ion-color-primary);
+  opacity: 1;
+}

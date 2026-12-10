@@ -4,21 +4,21 @@ import {
   IonButton,
   IonButtons,
   IonHeader,
+  IonIcon,
   IonInput,
-  IonItem,
-  IonList,
   IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { folderOutline, saveOutline } from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
 
 @Component({
   selector: 'app-add-category',
   templateUrl: 'add-category.component.html',
-  styleUrls: ['add-category.component.scss'],
-  imports: [FormsModule, IonButton, IonButtons, IonHeader, IonInput, IonItem, IonList, IonTitle, IonToolbar],
+  imports: [FormsModule, IonButton, IonButtons, IonHeader, IonIcon, IonInput, IonTitle, IonToolbar],
 })
 export class AddCategoryComponent {
   private readonly categoryService = inject(CategoryService);
@@ -26,6 +26,10 @@ export class AddCategoryComponent {
 
   readonly title = signal('');
   readonly canSave = computed(() => this.title().trim().length > 0);
+
+  constructor() {
+    addIcons({ folderOutline, saveOutline });
+  }
 
   async save(): Promise<void> {
     if (!this.canSave()) {

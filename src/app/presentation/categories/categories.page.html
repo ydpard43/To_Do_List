@@ -1,49 +1,62 @@
-<ion-header [translucent]="true">
+<ion-header class="page-header" [translucent]="true">
   <ion-toolbar>
-    <ion-title>Categorías</ion-title>
+    <div slot="start" class="page-logo">
+      <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+    </div>
+    <ion-title class="page-title">Categorías</ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-searchbar
-      placeholder="Buscar categoría"
-      [value]="search()"
-      (ionInput)="setSearch($event.detail.value)"
-    ></ion-searchbar>
+    <div class="search-box">
+      <ion-searchbar
+        class="search-box__input"
+        placeholder="Buscar categoría"
+        [value]="search()"
+        (ionInput)="setSearch($event.detail.value)"
+      ></ion-searchbar>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-list *ngIf="visibleCategories().length > 0; else emptyState">
-    <ion-item *ngFor="let category of visibleCategories()">
-      <ion-icon slot="start" name="folder-outline" aria-hidden="true"></ion-icon>
+<ion-content [fullscreen]="true" class="page-content">
+  <ion-list *ngIf="visibleCategories().length > 0; else emptyState" lines="none" class="card-list">
+    <ion-item *ngFor="let category of visibleCategories()" class="card-list__item">
+      <ion-icon
+        slot="start"
+        name="folder-outline"
+        aria-hidden="true"
+        [style.color]="categoryColor(category.id)"
+      ></ion-icon>
       <ion-label>
         <h2>{{ category.title }}</h2>
       </ion-label>
-      <ion-button
-        *ngIf="flags.editCategoryEnabled()"
-        slot="end"
-        fill="clear"
-        aria-label="Editar categoría"
-        (click)="openEditCategory(category)"
-      >
-        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-      </ion-button>
-      <ion-button
-        *ngIf="flags.deleteCategoryEnabled()"
-        slot="end"
-        fill="clear"
-        color="danger"
-        aria-label="Eliminar categoría"
-        (click)="confirmDelete(category)"
-      >
-        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-      </ion-button>
+      <div *ngIf="flags.editCategoryEnabled() || flags.deleteCategoryEnabled()" slot="end" class="card-list__actions">
+        <ion-button
+          *ngIf="flags.editCategoryEnabled()"
+          fill="clear"
+          class="card-list__action"
+          aria-label="Editar categoría"
+          (click)="openEditCategory(category)"
+        >
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button
+          *ngIf="flags.deleteCategoryEnabled()"
+          fill="clear"
+          class="card-list__action card-list__action--danger"
+          aria-label="Eliminar categoría"
+          (click)="confirmDelete(category)"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
     </ion-item>
   </ion-list>
 
   <ng-template #emptyState>
     <div class="empty-state">
-      <ion-icon name="folder-outline" aria-hidden="true" class="empty-state__icon"></ion-icon>
-      <p class="empty-state__message">{{ emptyMessage() }}</p>
+      <ion-icon [name]="emptyInfo().icon" aria-hidden="true" class="empty-state__icon"></ion-icon>
+      <h2 class="empty-state__title">{{ emptyInfo().title }}</h2>
+      <p class="empty-state__message">{{ emptyInfo().message }}</p>
     </div>
   </ng-template>
 

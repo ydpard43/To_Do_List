@@ -1,46 +1,69 @@
-<ion-header [translucent]="true">
+<ion-header class="page-header" [translucent]="true">
   <ion-toolbar>
-    <ion-title>Mis tareas</ion-title>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [value]="filter()" (ionChange)="setFilter($event.detail.value)">
-      <ion-segment-button *ngFor="let option of filters" [value]="option.value">
-        <ion-label>{{ option.label }}</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
-  <ion-toolbar *ngIf="flags.taskCategoriesEnabled() && categories().length > 0">
+    <div slot="start" class="page-logo">
+      <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+    </div>
+    <ion-title class="page-title">
+      Mis tareas
+      <span class="page-title__date">{{ today | date: 'fullDate' }}</span>
+    </ion-title>
     <ion-select
-      label="Categoría"
+      *ngIf="flags.taskCategoriesEnabled() && categories().length > 0"
+      slot="end"
+      class="category-filter"
+      [class.category-filter--active]="activeCategory() !== 'all'"
+      aria-label="Categoría"
       interface="popover"
-      class="task-filter"
+      [interfaceOptions]="{ size: 'auto', side: 'bottom', alignment: 'end' }"
       [value]="activeCategory()"
+      [selectedText]="activeCategory() === 'all' ? 'Categoría' : null"
       (ionChange)="setCategoryFilter($event.detail.value)"
     >
-      <ion-select-option value="all">Todas</ion-select-option>
+      <ion-icon slot="start" name="funnel-outline" aria-hidden="true"></ion-icon>
+      <ion-select-option value="all">Todas las categorías</ion-select-option>
       <ion-select-option *ngFor="let category of categories()" [value]="category.id">
         {{ category.title }}
       </ion-select-option>
     </ion-select>
   </ion-toolbar>
+  <ion-toolbar class="status-filter">
+    <ion-segment [value]="filter()" (ionChange)="setFilter($event.detail.value)">
+      <ion-segment-button
+        *ngFor="let option of filters"
+        class="status-filter__button"
+        layout="icon-start"
+        [value]="option.value"
+      >
+        <ion-icon class="status-filter__icon" [name]="option.icon" aria-hidden="true"></ion-icon>
+        <ion-label>
+          {{ option.label }}
+          <span class="status-filter__count">{{ statusCounts()[option.value] }}</span>
+        </ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
   <ion-toolbar>
-    <ion-searchbar
-      placeholder="Buscar tarea"
-      [value]="search()"
-      (ionInput)="setSearch($event.detail.value)"
-    ></ion-searchbar>
+    <div class="search-box">
+      <ion-searchbar
+        class="search-box__input"
+        placeholder="Buscar tarea"
+        [value]="search()"
+        (ionInput)="setSearch($event.detail.value)"
+      ></ion-searchbar>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-list *ngIf="visibleTasks().length > 0; else emptyState" class="task-list">
+<ion-content [fullscreen]="true" class="page-content">
+  <ion-list *ngIf="visibleTasks().length > 0; else emptyState" lines="none" class="task-list card-list">
     <ion-item
       *ngFor="let task of visibleTasks()"
-      class="task-list__item"
+      class="task-list__item card-list__item"
       [class.task-list__item--completed]="task.status === taskStatus.Completed"
     >
       <ion-checkbox
         *ngIf="flags.completeTaskEnabled(); else taskInfo"
+        class="task-list__checkbox"
         labelPlacement="end"
         justify="start"
         [checked]="task.status === taskStatus.Completed"
@@ -51,42 +74,53 @@
       <ng-template #taskInfo>
         <ion-label>
           <h2 class="task-list__title">{{ task.title }}</h2>
-          <p *ngIf="task.dueDate" class="task-list__date">{{ task.dueDate | date: 'mediumDate' }}</p>
+          <p
+            *ngIf="task.dueDate || (flags.taskCategoriesEnabled() && categoryNames()[task.categoryId ?? ''])"
+            class="task-list__meta"
+          >
+            <span
+              *ngIf="flags.taskCategoriesEnabled() && categoryNames()[task.categoryId ?? ''] as categoryName"
+              class="task-list__category"
+              [style.--category-color]="categoryColor(task.categoryId ?? '')"
+            >
+              <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+              <span class="task-list__category-name">{{ categoryName }}</span>
+            </span>
+            <span *ngIf="task.dueDate" class="task-list__date">
+              <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+              {{ task.dueDate | date: 'mediumDate' }}
+            </span>
+          </p>
         </ion-label>
       </ng-template>
-      <ion-chip
-        *ngIf="flags.taskCategoriesEnabled() && categoryNames()[task.categoryId ?? ''] as categoryName"
-        slot="end"
-        class="task-list__category"
-      >
-        {{ categoryName }}
-      </ion-chip>
-      <ion-button
-        *ngIf="flags.editTaskEnabled()"
-        slot="end"
-        fill="clear"
-        aria-label="Editar tarea"
-        (click)="openEditTask(task)"
-      >
-        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-      </ion-button>
-      <ion-button
-        *ngIf="flags.deleteTaskEnabled()"
-        slot="end"
-        fill="clear"
-        color="danger"
-        aria-label="Eliminar tarea"
-        (click)="confirmDelete(task)"
-      >
-        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-      </ion-button>
+      <div *ngIf="flags.editTaskEnabled() || flags.deleteTaskEnabled()" slot="end" class="card-list__actions">
+        <ion-button
+          *ngIf="flags.editTaskEnabled()"
+          fill="clear"
+          class="card-list__action"
+          aria-label="Editar tarea"
+          (click)="openEditTask(task)"
+        >
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button
+          *ngIf="flags.deleteTaskEnabled()"
+          fill="clear"
+          class="card-list__action card-list__action--danger"
+          aria-label="Eliminar tarea"
+          (click)="confirmDelete(task)"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
     </ion-item>
   </ion-list>
 
   <ng-template #emptyState>
-    <div class="empty-state">
-      <ion-icon name="checkmark-done-outline" aria-hidden="true" class="empty-state__icon"></ion-icon>
-      <p class="empty-state__message">{{ emptyMessage() }}</p>
+    <div class="empty-state" [class.empty-state--success]="emptyInfo().success">
+      <ion-icon [name]="emptyInfo().icon" aria-hidden="true" class="empty-state__icon"></ion-icon>
+      <h2 class="empty-state__title">{{ emptyInfo().title }}</h2>
+      <p class="empty-state__message">{{ emptyInfo().message }}</p>
     </div>
   </ng-template>
 

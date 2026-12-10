@@ -17,7 +17,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, createOutline, folderOutline, trashOutline } from 'ionicons/icons';
+import { add, checkmark, createOutline, folderOutline, searchOutline, trashOutline } from 'ionicons/icons';
 
 import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
@@ -26,6 +26,7 @@ import { matchesText } from '@app/domain/utils/text-search';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
 import { EditCategoryComponent } from '@app/presentation/categories/components/edit-category/edit-category.component';
+import { categoryColor } from '@app/presentation/shared/category-color';
 
 @Component({
   selector: 'app-categories',
@@ -54,6 +55,7 @@ export class CategoriesPage {
   private readonly alertController = inject(AlertController);
 
   readonly flags = inject(FeatureFlagsService);
+  readonly categoryColor = categoryColor;
   readonly categories = this.categoryService.categories;
   readonly search = signal('');
 
@@ -61,12 +63,14 @@ export class CategoriesPage {
     this.categories().filter((category) => matchesText(category.title, this.search())),
   );
 
-  readonly emptyMessage = computed(() =>
-    this.search().trim() ? 'No hay categorías que coincidan con la búsqueda.' : 'Aún no tienes categorías.',
+  readonly emptyInfo = computed(() =>
+    this.search().trim()
+      ? { icon: 'search-outline', title: 'Sin resultados', message: 'No hay categorías que coincidan con la búsqueda.' }
+      : { icon: 'folder-outline', title: 'Organiza tus tareas', message: 'Aún no tienes categorías.' },
   );
 
   constructor() {
-    addIcons({ add, createOutline, folderOutline, trashOutline });
+    addIcons({ add, checkmark, createOutline, folderOutline, searchOutline, trashOutline });
     this.categoryService.load();
   }
 
@@ -95,11 +99,13 @@ export class CategoriesPage {
     const alert = await this.alertController.create({
       header: '¿Eliminar categoría?',
       message: `¿Seguro que deseas eliminar "${category.title}"?`,
+      cssClass: 'confirm-alert',
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Cancelar', role: 'cancel', cssClass: 'confirm-alert__cancel' },
         {
           text: 'Eliminar',
           role: 'destructive',
+          cssClass: 'confirm-alert__confirm',
           handler: () => {
             this.categoryService.delete(category.id);
             this.taskService.clearCategory(category.id);
