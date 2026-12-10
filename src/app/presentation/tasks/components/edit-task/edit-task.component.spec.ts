@@ -11,6 +11,7 @@ import type { Category } from '@app/domain/models/category.model';
 import { TaskStatus } from '@app/domain/models/task-status.enum';
 import type { Task } from '@app/domain/models/task.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
+import { categoryColor } from '@app/presentation/shared/category-color';
 
 describe('EditTaskComponent', () => {
   let component: EditTaskComponent;
@@ -32,6 +33,12 @@ describe('EditTaskComponent', () => {
 
   const home: Category = { id: 'c1', title: 'Casa', createdAt: '2026-12-01T10:00:00.000Z' };
   const work: Category = { id: 'c2', title: 'Trabajo', createdAt: '2026-12-02T10:00:00.000Z' };
+
+  const cssColor = (color: string): string => {
+    const sample = document.createElement('span');
+    sample.style.background = color;
+    return sample.style.background;
+  };
 
   const render = (taskToEdit: Task): void => {
     fixture = TestBed.createComponent(EditTaskComponent);
@@ -163,5 +170,35 @@ describe('EditTaskComponent', () => {
     await component.save();
 
     expect(mockTaskService.update).toHaveBeenCalledOnceWith({ ...task, categoryId: undefined });
+  });
+
+  it('should show the clear date button when the task has a date', () => {
+    render(task);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.modal-form__clear')).not.toBeNull();
+  });
+
+  it('should hide the clear date button when the task has no date', () => {
+    render({ ...task, dueDate: undefined });
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.modal-form__clear')).toBeNull();
+  });
+
+  it('should remove the date when the clear date button is clicked', async () => {
+    render(task);
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.modal-form__clear')?.click();
+    await component.save();
+
+    expect(mockTaskService.update).toHaveBeenCalledOnceWith({ ...task, dueDate: undefined });
+  });
+
+  it('should color the dot with the color of the task category', () => {
+    taskCategoriesEnabled.set(true);
+
+    render(task);
+
+    const dot = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.modal-form__dot');
+    expect(dot?.style.background).toBe(cssColor(categoryColor('c1')));
   });
 });

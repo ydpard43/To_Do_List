@@ -12,6 +12,7 @@ import type { Category } from '@app/domain/models/category.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
 import { AddCategoryComponent } from '@app/presentation/categories/components/add-category/add-category.component';
 import { EditCategoryComponent } from '@app/presentation/categories/components/edit-category/edit-category.component';
+import { categoryColor } from '@app/presentation/shared/category-color';
 
 describe('CategoriesPage', () => {
   let component: CategoriesPage;
@@ -68,7 +69,10 @@ describe('CategoriesPage', () => {
       providers: [
         { provide: CategoryService, useValue: mockCategoryService },
         { provide: TaskService, useValue: mockTaskService },
-        { provide: FeatureFlagsService, useValue: { addCategoryEnabled, editCategoryEnabled, deleteCategoryEnabled } },
+        {
+          provide: FeatureFlagsService,
+          useValue: { addCategoryEnabled, editCategoryEnabled, deleteCategoryEnabled },
+        },
         { provide: ModalController, useValue: mockModalController },
         { provide: AlertController, useValue: mockAlertController },
       ],
@@ -200,7 +204,7 @@ describe('CategoriesPage', () => {
     render();
     spyOn(component, 'confirmDelete').and.resolveTo();
 
-    (element.querySelector('ion-item ion-button[color="danger"]') as HTMLElement).click();
+    (element.querySelector('ion-item ion-button') as HTMLElement).click();
 
     expect(component.confirmDelete).toHaveBeenCalledOnceWith(newerCategory);
     expect(mockCategoryService.delete).not.toHaveBeenCalled();
@@ -236,5 +240,103 @@ describe('CategoriesPage', () => {
     expect(alertButton('Cancelar')?.role).toBe('cancel');
     expect(mockCategoryService.delete).not.toHaveBeenCalled();
     expect(mockTaskService.clearCategory).not.toHaveBeenCalled();
+  });
+
+  it('should always show the search bar', () => {
+    render();
+
+    expect(element.querySelector('ion-searchbar')).not.toBeNull();
+  });
+
+  it('should update the search when the user types', () => {
+    render();
+
+    element.querySelector('ion-searchbar')?.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'casa' } }));
+
+    expect(component.search()).toBe('casa');
+  });
+
+  it('should show only the categories that match the search', () => {
+    render();
+
+    component.setSearch('cas');
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Casa']);
+  });
+
+  it('should show all categories again when the search is cleared', () => {
+    render();
+    component.setSearch('cas');
+
+    component.setSearch(null);
+    fixture.detectChanges();
+
+    expect(titles()).toEqual(['Trabajo', 'Casa']);
+  });
+
+  it('should show a search message when no category matches', () => {
+    render();
+
+    component.setSearch('xyz');
+    fixture.detectChanges();
+
+    expect(element.querySelector('.empty-state__message')?.textContent).toContain(
+      'No hay categorías que coincidan con la búsqueda.',
+    );
+  });
+
+  it('should color each folder icon with the color of its category', () => {
+    const expected = [newerCategory, olderCategory].map(({ id }) => {
+      const sample = document.createElement('span');
+      sample.style.color = categoryColor(id);
+      return sample.style.color;
+    });
+
+    render();
+
+    const colors = Array.from(element.querySelectorAll<HTMLElement>('ion-item ion-icon[name="folder-outline"]')).map(
+      (icon) => icon.style.color,
+    );
+    expect(colors).toEqual(expected);
+  });
+
+  it('should invite to create a category when there are no categories', () => {
+    categories.set([]);
+
+    render();
+
+    expect(element.querySelector('.empty-state__title')?.textContent).toContain('Organiza tus tareas');
+  });
+
+  it('should show the search empty state title when no category matches', () => {
+    render();
+
+    component.setSearch('xyz');
+    fixture.detectChanges();
+
+    expect(element.querySelector('.empty-state__title')?.textContent).toContain('Sin resultados');
+  });
+
+  it('should mark only the delete buttons as dangerous', () => {
+    editCategoryEnabled.set(true);
+    deleteCategoryEnabled.set(true);
+
+    render();
+
+    const icons = Array.from(element.querySelectorAll('.card-list__action--danger ion-icon')).map((icon) =>
+      icon.getAttribute('name'),
+    );
+    expect(icons).toEqual(['trash-outline', 'trash-outline']);
+  });
+
+  it('should style the delete confirmation alert', async () => {
+    render();
+
+    await component.confirmDelete(olderCategory);
+
+    expect(mockAlertController.create.calls.mostRecent().args[0]?.cssClass).toBe('confirm-alert');
+    expect(alertButton('Cancelar')?.cssClass).toBe('confirm-alert__cancel');
+    expect(alertButton('Eliminar')?.cssClass).toBe('confirm-alert__confirm');
   });
 });

@@ -5,38 +5,83 @@
     </ion-buttons>
     <ion-title>Editar tarea</ion-title>
     <ion-buttons slot="end">
-      <ion-button [strong]="true" [disabled]="!canSave()" (click)="save()">Guardar</ion-button>
+      <ion-button
+        color="primary"
+        fill="solid"
+        shape="round"
+        class="modal-form__save"
+        [disabled]="!canSave()"
+        (click)="save()"
+      >
+        <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+        Guardar
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<div class="edit-task__body">
-  <ion-list class="edit-task">
-    <ion-item>
+<div class="modal-form edit-task">
+  <div class="modal-form__field">
+    <span class="modal-form__label">
+      <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+      Nombre de la tarea
+      <span class="modal-form__required" aria-hidden="true">*</span>
+    </span>
+    <div class="modal-form__control">
       <ion-input
-        label="Nombre de la tarea"
-        labelPlacement="stacked"
-        placeholder="Escribe la tarea"
+        class="modal-form__input"
+        aria-label="Nombre de la tarea"
+        placeholder="Escribe la tarea..."
         [maxlength]="100"
         [(ngModel)]="title"
         (keyup.enter)="save()"
       ></ion-input>
-    </ion-item>
-    <ion-item id="edit-task-due-date" [button]="true" [detail]="false">
-      <ion-label>Fecha (opcional)</ion-label>
-      <span slot="end" class="edit-task__date" [class.edit-task__date--empty]="!dueDate()">
-        {{ dueDate() ? (dueDate() | date: 'mediumDate') : 'Sin fecha' }}
-      </span>
-    </ion-item>
-    <ion-item *ngIf="flags.taskCategoriesEnabled() && categories().length > 0">
-      <ion-select label="Categoría" interface="popover" [(ngModel)]="categoryId">
+    </div>
+  </div>
+
+  <div class="modal-form__field">
+    <span class="modal-form__label">
+      <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+      Fecha (opcional)
+    </span>
+    <div class="modal-form__control">
+      <button id="edit-task-due-date" type="button" class="modal-form__date">
+        <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+        <span class="edit-task__date" [class.edit-task__date--empty]="!dueDate()">
+          {{ dueDate() ? (dueDate() | date: 'mediumDate') : 'Selecciona una fecha' }}
+        </span>
+      </button>
+      <button *ngIf="dueDate()" type="button" class="modal-form__clear" aria-label="Quitar fecha" (click)="clearDate()">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="flags.taskCategoriesEnabled() && categories().length > 0" class="modal-form__field">
+    <span class="modal-form__label">
+      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+      Categoría
+    </span>
+    <div class="modal-form__control">
+      <ion-select
+        class="modal-form__select"
+        aria-label="Categoría"
+        interface="popover"
+        toggleIcon="chevron-down-outline"
+        [(ngModel)]="categoryId"
+      >
+        <span
+          slot="start"
+          class="modal-form__dot"
+          [style.background]="categoryId() ? categoryColor(categoryId()) : null"
+        ></span>
         <ion-select-option value="">Sin categoría</ion-select-option>
         <ion-select-option *ngFor="let category of categories()" [value]="category.id">
           {{ category.title }}
         </ion-select-option>
       </ion-select>
-    </ion-item>
-  </ion-list>
+    </div>
+  </div>
 
   <ion-modal trigger="edit-task-due-date" [keepContentsMounted]="true" class="edit-task__date-modal">
     <ng-template>

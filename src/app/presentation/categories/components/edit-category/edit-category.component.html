@@ -3,24 +3,39 @@
     <ion-buttons slot="start">
       <ion-button (click)="close()">Cerrar</ion-button>
     </ion-buttons>
-    <ion-title class="edit-category__title">Editar categoría</ion-title>
+    <ion-title>Editar categoría</ion-title>
     <ion-buttons slot="end">
-      <ion-button [strong]="true" [disabled]="!canSave()" (click)="save()">Guardar</ion-button>
+      <ion-button
+        color="primary"
+        fill="solid"
+        shape="round"
+        class="modal-form__save"
+        [disabled]="!canSave()"
+        (click)="save()"
+      >
+        <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+        Guardar
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<div class="edit-category">
-  <ion-list>
-    <ion-item>
+<div class="modal-form">
+  <div class="modal-form__field">
+    <span class="modal-form__label">
+      <ion-icon name="folder-outline" aria-hidden="true"></ion-icon>
+      Nombre de la categoría
+      <span class="modal-form__required" aria-hidden="true">*</span>
+    </span>
+    <div class="modal-form__control">
       <ion-input
-        label="Nombre de la categoría"
-        labelPlacement="stacked"
-        placeholder="Escribe la categoría"
+        class="modal-form__input"
+        aria-label="Nombre de la categoría"
+        placeholder="Escribe la categoría..."
         [maxlength]="50"
         [(ngModel)]="title"
         (keyup.enter)="save()"
       ></ion-input>
-    </ion-item>
-  </ion-list>
+    </div>
+  </div>
 </div>

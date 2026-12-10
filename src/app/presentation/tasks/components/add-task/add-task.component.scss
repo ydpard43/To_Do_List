@@ -1,14 +1,10 @@
 .add-task {
   &__date {
-    color: var(--ion-color-primary);
+    color: #111827;
 
     &--empty {
       color: var(--ion-color-medium);
     }
-  }
-
-  &__body {
-    padding-bottom: 8px;
   }
 
   &__date-modal {

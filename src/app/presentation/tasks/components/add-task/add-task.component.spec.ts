@@ -9,6 +9,7 @@ import { CategoryService } from '@app/application/services/category.service';
 import { TaskService } from '@app/application/services/task.service';
 import type { Category } from '@app/domain/models/category.model';
 import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.service';
+import { categoryColor } from '@app/presentation/shared/category-color';
 
 describe('AddTaskComponent', () => {
   let component: AddTaskComponent;
@@ -22,6 +23,12 @@ describe('AddTaskComponent', () => {
   const category: Category = { id: 'c1', title: 'Casa', createdAt: '2026-12-01T10:00:00.000Z' };
 
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  const cssColor = (color: string): string => {
+    const sample = document.createElement('span');
+    sample.style.background = color;
+    return sample.style.background;
+  };
 
   beforeEach(async () => {
     categories.set([category]);
@@ -73,10 +80,10 @@ describe('AddTaskComponent', () => {
     expect(component.canSave()).toBeTrue();
   });
 
-  it('should show "Sin fecha" when no date is selected', () => {
+  it('should ask to select a date when no date is selected', () => {
     const date = element().querySelector('.add-task__date');
 
-    expect(date?.textContent?.trim()).toBe('Sin fecha');
+    expect(date?.textContent?.trim()).toBe('Selecciona una fecha');
     expect(date?.classList).toContain('add-task__date--empty');
   });
 
@@ -145,5 +152,47 @@ describe('AddTaskComponent', () => {
     await component.save();
 
     expect(mockTaskService.add).toHaveBeenCalledWith('Buy milk', undefined, 'c1');
+  });
+
+  it('should hide the clear date button when no date is selected', () => {
+    expect(element().querySelector('.modal-form__clear')).toBeNull();
+  });
+
+  it('should show the clear date button when a date is selected', () => {
+    component.dueDate.set('2026-12-15');
+
+    fixture.detectChanges();
+
+    expect(element().querySelector('.modal-form__clear')).not.toBeNull();
+  });
+
+  it('should remove the date when the clear date button is clicked', () => {
+    component.dueDate.set('2026-12-15');
+    fixture.detectChanges();
+
+    element().querySelector<HTMLButtonElement>('.modal-form__clear')?.click();
+    fixture.detectChanges();
+
+    expect(component.dueDate()).toBeNull();
+    expect(element().querySelector('.add-task__date')?.textContent?.trim()).toBe('Selecciona una fecha');
+  });
+
+  it('should show a neutral dot when no category is selected', () => {
+    taskCategoriesEnabled.set(true);
+
+    fixture.detectChanges();
+
+    expect(element().querySelector<HTMLElement>('.modal-form__dot')?.style.background).toBe('');
+  });
+
+  it('should color the dot with the color of the selected category', () => {
+    taskCategoriesEnabled.set(true);
+    component.categoryId.set('c1');
+
+    fixture.detectChanges();
+
+    expect(element().querySelector<HTMLElement>('.modal-form__dot')?.style.background).toBe(
+      cssColor(categoryColor('c1')),
+    );
   });
 });

@@ -9,6 +9,7 @@ import { FeatureFlagsService } from '@app/infrastructure/services/feature-flags.
 @Component({
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
+  styleUrls: ['tabs.page.scss'],
   imports: [NgIf, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
 })
 export class TabsPage {

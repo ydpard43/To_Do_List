@@ -1,14 +1,132 @@
+.status-filter {
+  &__button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+
+    &::part(native)::before {
+      content: '';
+      position: absolute;
+      top: 25%;
+      bottom: 25%;
+      left: 0;
+      width: 1px;
+      background: var(--app-border);
+    }
+
+    &:first-child::part(native)::before {
+      display: none;
+    }
+  }
+
+  &__icon {
+    margin-inline-end: 8px;
+    font-size: 20px;
+  }
+
+  @media (max-width: 600px) {
+    &__icon {
+      display: none;
+    }
+
+    &__button ion-label {
+      margin-inline-start: 0;
+    }
+  }
+
+  &__count {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--ion-color-light);
+    color: var(--ion-color-medium);
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  &__button.segment-button-checked &__count {
+    background: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+  }
+
+  @media (max-width: 400px) {
+    &__button {
+      font-size: 12px;
+    }
+
+    &__count {
+      min-width: 18px;
+      margin-left: 2px;
+      padding: 0 5px;
+      font-size: 11px;
+      line-height: 18px;
+    }
+  }
+}
+
 .task-list {
+  &__checkbox {
+    --border-radius: 50%;
+
+    &::part(label) {
+      margin-block: 8px;
+    }
+
+    ion-label {
+      margin-block: 0;
+    }
+  }
+
   &__title {
+    white-space: normal;
     transition: color 0.2s ease;
   }
 
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 4px;
+    font-size: 12px;
+
+    ion-icon {
+      font-size: 13px;
+    }
+  }
+
+  &__category,
   &__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     color: var(--ion-color-medium);
   }
 
+  &__category {
+    max-width: 100%;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--category-color) 12%, transparent);
+    color: var(--category-color);
+
+    ion-icon {
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+  }
+
+  &__category-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   &__item--completed &__title {
-    color: var(--ion-color-medium);
-    text-decoration: line-through;
+    color: #4b5563;
+    text-decoration: line-through #9ca3af;
   }
 }
