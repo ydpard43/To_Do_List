@@ -7,24 +7,6 @@
       Mis tareas
       <span class="page-title__date">{{ today | date: 'fullDate' }}</span>
     </ion-title>
-    <ion-select
-      *ngIf="flags.taskCategoriesEnabled() && categories().length > 0"
-      slot="end"
-      class="category-filter"
-      [class.category-filter--active]="activeCategory() !== 'all'"
-      aria-label="Categoría"
-      interface="popover"
-      [interfaceOptions]="{ size: 'auto', side: 'bottom', alignment: 'end' }"
-      [value]="activeCategory()"
-      [selectedText]="activeCategory() === 'all' ? 'Categoría' : null"
-      (ionChange)="setCategoryFilter($event.detail.value)"
-    >
-      <ion-icon slot="start" name="funnel-outline" aria-hidden="true"></ion-icon>
-      <ion-select-option value="all">Todas las categorías</ion-select-option>
-      <ion-select-option *ngFor="let category of categories()" [value]="category.id">
-        {{ category.title }}
-      </ion-select-option>
-    </ion-select>
   </ion-toolbar>
   <ion-toolbar class="status-filter">
     <ion-segment [value]="filter()" (ionChange)="setFilter($event.detail.value)">
@@ -43,13 +25,32 @@
     </ion-segment>
   </ion-toolbar>
   <ion-toolbar>
-    <div class="search-box">
-      <ion-searchbar
-        class="search-box__input"
-        placeholder="Buscar tarea"
-        [value]="search()"
-        (ionInput)="setSearch($event.detail.value)"
-      ></ion-searchbar>
+    <div class="search-row">
+      <div class="search-box">
+        <ion-searchbar
+          class="search-box__input"
+          placeholder="Buscar tarea"
+          [value]="search()"
+          (ionInput)="setSearch($event.detail.value)"
+        ></ion-searchbar>
+      </div>
+      <ion-select
+        *ngIf="flags.taskCategoriesEnabled() && categories().length > 0"
+        class="category-filter"
+        [class.category-filter--active]="activeCategory() !== 'all'"
+        aria-label="Categoría"
+        interface="popover"
+        [interfaceOptions]="{ size: 'auto', side: 'bottom', alignment: 'end' }"
+        [value]="activeCategory()"
+        [selectedText]="activeCategory() === 'all' ? 'Categoría' : null"
+        (ionChange)="setCategoryFilter($event.detail.value)"
+      >
+        <ion-icon slot="start" name="funnel-outline" aria-hidden="true"></ion-icon>
+        <ion-select-option value="all">Todas las categorías</ion-select-option>
+        <ion-select-option *ngFor="let category of categories()" [value]="category.id">
+          {{ category.title }}
+        </ion-select-option>
+      </ion-select>
     </div>
   </ion-toolbar>
 </ion-header>
