@@ -5,6 +5,7 @@ Aplicación para gestionar tareas y categorías, desarrollada con **Angular 22**
 - 🌐 **App web:** [to-do-list-2698a.web.app](https://to-do-list-2698a.web.app)
 - 📱 **APK para Android:** [apk/mis-tareas.apk](apk/mis-tareas.apk)
 - 🖼️ **Evidencias:** [docs/evidencias](docs/evidencias)
+- 🎥 **Video de la demo:** [YouTube](https://www.youtube.com/watch?v=rG9D0bAxWoc)
 
 ---
 
